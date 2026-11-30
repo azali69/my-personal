@@ -1,0 +1,25 @@
+name: Cleanup (one-time)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for b in probe probe2 probe3 probe4 probe5 probe-mosque probe-mosque2 probe-mosque3 probe-mukh probe-ocr probe-ocr2 probe-ocr2-out probe-ocr-out probe-sham jumaat-screen-pdf; do
+            gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$b" && echo "deleted branch $b" || echo "branch $b: failed"
+          done
+          gh release delete v1.0.0.110 --cleanup-tag -y || echo "release v1.0.0.110: failed"
+          # artifacts: keep only the newest of each name
+          gh api --paginate "repos/$GH_REPO/actions/artifacts?per_page=100" -q '.artifacts[]|[.id,.name,.created_at]|@tsv' | sort -k3 -r > arts.tsv
+          awk -F'\t' '{ if (seen[$2]++) print $1 }' arts.tsv | while read id; do
+            gh api -X DELETE "repos/$GH_REPO/actions/artifacts/$id" && echo "deleted artifact $id" || echo "artifact $id: failed"
+          done
+          echo "--- branches:"; gh api "repos/$GH_REPO/branches?per_page=100" -q '.[].name' | tr '\n' ' '
+          echo; echo "--- releases:"; gh release list
