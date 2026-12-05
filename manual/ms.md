@@ -54,7 +54,6 @@ Kembali ke Home dari mana-mana dengan **butang rumah** (atas kiri skrin bacaan) 
 | Halal Food (Makanan Halal) | Cari tempat makan bersijil halal MUIS; pautan rasmi Jepun, Korea dan Thailand (bahagian 8) |
 | Mosques & Prayer Rooms (Masjid & Musolla) | Masjid dan musolla, yang paling dekat dahulu, dengan arah jalan; tambah tempat sendiri (bahagian 8) |
 | Notes (Nota) | Buku nota anda: nota pada ayat, pada hadis, dan nota bebas (bahagian 8) |
-| Prayer Times (Waktu Solat) | Waktu solat MUIS, peringatan (bahagian 8) |
 | Qibla (Kiblat) | Kompas arah Kaabah (bahagian 8) |
 | Flight Prayer (Solat dalam Penerbangan) | Waktu solat dan kiblat di tempat kapal terbang berada, dikira daripada kedudukan matahari di sana; berfungsi tanpa internet (bahagian 8) |
 | Settings (Tetapan) | Semua tetapan (bahagian 9) |
@@ -348,7 +347,7 @@ Semuanya dibuka dari **menu ayat**; memerlukan internet sekali bagi setiap surah
 
 Waktu solat dan kiblat di tempat kapal terbang sebenarnya berada: dikira daripada kedudukan matahari di kapal terbang, bukan jadual lapangan terbang, dan tidak memerlukan internet.
 
-1. Home → **Flight Prayer** (atau Prayer Times → **Flying?**).
+1. Home → **Flight Prayer** (atau Waktu Solat → **Flying?**; Waktu Solat dibuka dengan mengetik kad waktu solat seterusnya di Home).
 2. **From my route** (boleh digunakan di mana-mana, juga tanpa GPS): pilih dua lapangan terbang dan taip masa berlepas dan tiba seperti yang tercetak pada pas masuk (waktu tempatan setiap lapangan terbang). Kapal terbang diletakkan di sepanjang laluan lurus antara keduanya pada kelajuan tetap. **Semuanya ditandakan ESTIMATE (anggaran)**: lencongan, kelewatan atau angin sakal mengubah waktu beberapa minit (kelewatan 10 minit mengubahnya kira-kira 5 minit).
 3. **Live GPS**: ketik **Start GPS**. Penerima GPS telefon berfungsi dalam mod penerbangan dan tidak memerlukan internet, tetapi memerlukan pandangan langit yang jelas (duduk di tepi tingkap; fix pertama boleh mengambil beberapa minit), dan sesetengah telefon tidak mendapat fix di dalam kabin. Dengan fix, kedudukan dan ketinggian diukur; waktu yang akan datang masih diunjurkan di sepanjang laluan (atau arah semasa), jadi ia kekal anggaran sehingga tiba. Jika telefon tidak memberi ketinggian, 10,500 m diandaikan dan halaman menyatakannya.
 4. Halaman memaparkan: waktu solat sekarang, waktu seterusnya dengan baki masa, kemudian setiap waktu solat dalam penerbangan beserta kedudukan kapal terbang dan kiblat pada ketika itu (darjah dari utara, dan kedudukannya berbanding hidung kapal terbang, sebagai kedudukan jam). **Show times in** membolehkan anda membacanya dalam waktu telefon, waktu bandar berlepas atau tiba, atau UTC.
@@ -373,7 +372,7 @@ Waktu solat dan kiblat di tempat kapal terbang sebenarnya berada: dikira daripad
 | Save all 604 pages | Simpan halaman cetakan untuk bacaan tanpa internet |
 | Surah name | Nama surah Latin atau Arab di bar atas |
 | Translation language | Bahasa Melayu atau Inggeris |
-| Home and colours | Latar Home, warna bar, kulit buku, dan apa yang Home tunjukkan. Dalam aplikasi Windows, kad waktu solat seterusnya dan jubin Hafazan, Dengar & Ulang, Doa & Zikir, Makanan Halal, Masjid & Musolla, Waktu Solat dan Kiblat bermula tersembunyi (di Android ia dipaparkan); ubah mana-mana dengan **Show** atau **Hide** di sini. Menyembunyikan hanya membuangnya dari Home: ciri-cirinya, dan penggera solat, terus berfungsi |
+| Home and colours | Latar Home, warna bar, kulit buku, dan apa yang Home tunjukkan. Dalam aplikasi Windows, kad waktu solat seterusnya dan jubin Hafazan, Dengar & Ulang, Doa & Zikir, Makanan Halal, Masjid & Musolla, Kiblat dan Flight Prayer bermula tersembunyi (di Android ia dipaparkan); ubah mana-mana dengan **Show** atau **Hide** di sini. Menyembunyikan hanya membuangnya dari Home: ciri-cirinya, dan penggera solat, terus berfungsi |
 | Tap a word twice: meaning and sound | On: ketik dua kali pada perkataan untuk makna dan bunyi (ketik sekali sentiasa papar/sembunyi bar) |
 | Transliteration | Di bawah teks Arab dalam paparan terjemahan |
 | English footnotes | Nota kaki Saheeh International |

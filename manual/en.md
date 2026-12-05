@@ -54,7 +54,6 @@ Return to Home from anywhere with the **house button** (top left of the reading 
 | Halal Food | Search MUIS's halal-certified eating places; official links for Japan, Korea and Thailand (section 8) |
 | Mosques & Prayer Rooms | Mosques and musollahs, nearest first, with directions; add your own (section 8) |
 | Notes | Your notepad: notes on ayat, on hadith, and free notes (section 8) |
-| Prayer Times | MUIS times, alerts and reminders (section 8) |
 | Qibla | Compass to the Ka'bah (section 8) |
 | Flight Prayer | Prayer times and Qibla for where the aircraft is, calculated from the sun there; works offline (section 8) |
 | Settings | All settings (section 9) |
@@ -348,7 +347,7 @@ All open from the **ayah menu**; they need the internet once per surah.
 
 Prayer times and the Qibla for where the aircraft actually is: they are worked out from the sun's position at the aircraft, not from the airport's timetable, and they need no internet.
 
-1. Home → **Flight Prayer** (or Prayer Times → **Flying?**).
+1. Home → **Flight Prayer** (or Prayer Times → **Flying?**; Prayer Times opens when you tap the next-prayer card at the top of Home).
 2. **From my route** (works anywhere, also with GPS off): choose the two airports and type the departure and arrival times as printed on your boarding pass (local time at each airport). The plane is placed along the straight route between them at constant speed. **Everything is then marked ESTIMATE**: a detour, a delay or a headwind moves the times by a few minutes (10 minutes of delay moves them about 5).
 3. **Live GPS**: tap **Start GPS**. The phone's GPS receiver works in airplane mode and needs no internet, but it needs a clear view of the sky (sit at a window; the first fix can take several minutes), and some phones do not get a fix inside a cabin. With a fix the position and the height are measured; the times ahead are still projected along your route (or your current heading), so they stay estimates until they arrive. If the phone gives no height, 10,500 m is assumed and the page says so.
 4. The page shows: the prayer now, the next prayer with the time left, then each prayer time on the flight with where the aircraft will be, and the Qibla at that moment (degrees from north, and where it is compared with the nose of the aircraft, as a clock position). **Show times in** lets you read them in phone time, the departure or arrival city's time, or UTC.
@@ -373,7 +372,7 @@ Prayer times and the Qibla for where the aircraft actually is: they are worked o
 | Save all 604 pages | Printed pages for offline reading |
 | Surah name | Latin or Arabic in the top bar |
 | Translation language | Bahasa Melayu or English |
-| Home and colours | Home background, bar colour, book cover, and what Home shows. In the Windows app the next-prayer card and the tiles Memorisation, Listen & Repeat, Du'a & Zikir, Halal Food, Mosques & Prayer Rooms, Prayer Times, Qibla and Flight Prayer start hidden (on Android they are shown); change any of them with **Show** or **Hide** here. Hiding only removes them from Home: the features, and the prayer alerts, keep working |
+| Home and colours | Home background, bar colour, book cover, and what Home shows. In the Windows app the next-prayer card and the tiles Memorisation, Listen & Repeat, Du'a & Zikir, Halal Food, Mosques & Prayer Rooms, Qibla and Flight Prayer start hidden (on Android they are shown); change any of them with **Show** or **Hide** here. Hiding only removes them from Home: the features, and the prayer alerts, keep working |
 | Tap a word twice: meaning and sound | On: two quick taps on a word show its meaning and play it (one tap always shows/hides the bars) |
 | Transliteration | Under the Arabic in the translation view |
 | English footnotes | Saheeh International's notes |

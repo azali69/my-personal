@@ -3596,7 +3596,7 @@ let homeTimer=0;
 /* What Home shows (Azli, 7 Nov 2026): in the Windows app only, the next-prayer card and these tiles start hidden; switch them on in Home settings.
    Android and the web copy show everything (they can hide them in the same place).
    Hiding only removes them from Home: the features, and the prayer alerts, keep working. */
-const HOME_OPT=[['salah','Next prayer time card'],['hz','Memorisation'],['tq','Listen & Repeat'],['dua',"Du'a & Zikir"],['halal','Halal Food'],['masjid','Mosques & Prayer Rooms'],['pray','Prayer Times'],['qibla','Qibla'],['flight','Flight Prayer']];
+const HOME_OPT=[['salah','Next prayer time card'],['hz','Memorisation'],['tq','Listen & Repeat'],['dua',"Du'a & Zikir"],['halal','Halal Food'],['masjid','Mosques & Prayer Rooms'],['qibla','Qibla'],['flight','Flight Prayer']];
 const IS_WIN_APP=!!window.__TAURI_INTERNALS__;   // the Windows app (Tauri); Android and the web copy show everything
 const homeShown=()=>new Set(store.get('homeShow', IS_WIN_APP? [] : HOME_OPT.map(x=>x[0])));
 function showHome(){ navRetClear(); if(hz){ if(rec) stopListen(false); hz=null; document.getElementById('dock').classList.remove('hz'); }
@@ -3627,7 +3627,6 @@ function renderHome(){ const el=document.getElementById('home'); const g=pageSta
     <button class="tile" data-t="halal">${hic('halal')}<b>Halal Food</b><small>MUIS-certified search; guides for Japan, Korea and Thailand</small></button>
     <button class="tile" data-t="masjid">${hic('masjid')}<b>Mosques &amp; Prayer Rooms</b><small>Masjid &amp; musolla: nearest first, with directions; add your own</small></button>
     <button class="tile" data-t="notes">${hic('notes')}<b>Notes</b><small>Notepad for typing and handwriting; notes on ayat and hadith</small></button>
-    <button class="tile" data-t="pray">${hic('pray')}<b>Prayer Times</b><small>MUIS timetable and alerts</small></button>
     <button class="tile" data-t="qibla">${hic('qibla')}<b>Qibla</b><small>Compass to the Ka'bah</small></button>
     <button class="tile" data-t="flight">${hic('flight')}<b>Flight Prayer</b><small>Prayer times and Qibla for where the aircraft is; works offline</small></button>
     <button class="tile" data-t="set">${hic('set')}<b>Settings</b><small>Reading, sound, colours, language</small></button>
