@@ -34,41 +34,140 @@ def grams(w, k=4):
         return {tuple(w)} if w else set()
     return {tuple(w[i:i + k]) for i in range(len(w) - k + 1)}
 
-# ---- Indonesian isnad split (same rules as tools/build_kutub.py) ----
+# ---- Arabic, English, and Indonesian isnad split (same layout & rules as tools/build_kutub.py) ----
+def sk(s):
+    s = re.sub(r'[^\u0621-\u064A]', '', DIAC.sub('', s or ''))
+    return s.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ٱ', 'ا').replace('ى', 'ي').replace('ة', 'ه')
+
+def _ar_words(s):
+    return re.sub(r'[^\u0621-\u064A\s]', ' ', DIAC.sub('', s or '')).split()
+
+AR_LINKS = {
+    'حدثنا', 'حدثني', 'أخبرنا', 'أخبرني', 'اخبرنا', 'اخبرني', 'أنبأنا', 'انبأنا', 'أنبأني', 'انبأني', 'نبأنا',
+    'عن', 'سمعت', 'سمع', 'حدثه', 'أخبره', 'اخبره', 'حدثهم', 'ثنا', 'نا', 'أخبرتني', 'حدثتني', 'أخبرتنا', 'حدثتنا',
+}
+AR_NARR = {
+    'جاء', 'جاءت', 'رأيت', 'رأى', 'رايت', 'راى', 'كان', 'كانت', 'كنا', 'كنت', 'سأل', 'سألت', 'سال', 'سالت',
+    'خرج', 'خرجنا', 'أتى', 'أتيت', 'اتى', 'اتيت', 'دخل', 'دخلت', 'قام', 'أمر', 'امر', 'نهى', 'بعث', 'أرسل',
+    'ارسل', 'لما', 'إذا', 'اذا', 'إن', 'لقد', 'قد', 'مر', 'مررت', 'شهدت', 'صلى', 'صليت', 'بينما', 'بينا',
+}
+AR_LEAD = {
+    'سمعت', 'سمعنا', 'سمع', 'قال', 'قالت', 'قالا', 'عن', 'ان', 'انه', 'انها', 'يقول', 'تقول',
+    'يحدث', 'حدثنا', 'اخبرنا', 'حدثني', 'اخبرني',
+}
+
+def ar_cut_ahmad(ar):
+    """Find Arabic isnad/matn boundary from Lidwa's newline separator, verified with safety checks so no matn word is hidden."""
+    nl = ar.find('\n')
+    if nl < 0:
+        return None
+    head = ar[:nl]
+    j = nl + 1
+    while j < len(ar) and ar[j] in ' \t\r\n':
+        j += 1
+    if j >= len(ar) or len(sk(ar[j:])) < 6:
+        return None
+    if '"' in head or '“' in head:
+        return None
+    w = _ar_words(head)
+    if len(w) < 3:
+        return None
+    k = max([i for i, x in enumerate(w) if x in AR_LINKS] or [-1])
+    if k < 0:
+        return None
+    tail = w[k + 1:]
+    if len(tail) <= 14 and not any(x in AR_NARR for x in tail):
+        return j
+    return None
+
+def ar_prophet(ar, a):
+    """Offset of "رسول الله" / "النبي" / "نبي الله" in ar[a:] if only transmission words precede it, else None.
+    Preserves "قَالَ" immediately before "رَسُولُ اللَّهِ" / "النَّبِيُّ" so Arabic VSO matns keep their verb."""
+    words = [(m.start() + a, m.group()) for m in re.finditer(r'\S+', ar[a:])]
+    lead = 0
+    for k, (pos, w) in enumerate(words[:6]):
+        x = sk(w)
+        if not x:
+            continue
+        nxt = sk(words[k + 1][1]) if k + 1 < len(words) else ''
+        if (x == 'رسول' and nxt == 'الله') or x == 'النبي' or (x == 'نبي' and nxt == 'الله'):
+            # If the word right before is 'قال' (e.g. "قَالَ رَسُولُ اللَّهِ ﷺ ..."), keep 'قال' in the matn
+            if k > 0 and sk(words[k - 1][1]) == 'قال':
+                return words[k - 1][0]
+            return pos
+        if x not in AR_LEAD:
+            return None
+        lead += 1
+        if lead > 3:
+            return None
+    return None
+
+EN_PROPHET = re.compile(r"Allah's (?:Messenger|Apostle)|[Tt]he Prophet|(?:the )?Messenger of Allah|Allah's Prophet")
+def en_prophet(en, e):
+    m = EN_PROPHET.search(en, e, e + 60)
+    if not m:
+        return None
+    lead = en[e:m.start()]
+    words = re.findall(r"[A-Za-z']+", lead)
+    ok = all(w.lower() in {'i', 'we', 'heard', 'that', 'said', 'say', 'he', 'she', 'narrated'} for w in words)
+    return m.start() if len(words) <= 4 and ok and not re.search('["“(]', lead) else None
+
 BR = re.compile(r'\[[^\]]{1,80}\]')
-CHAIN_WORDS = set("""telah menceritakan mengabarkan memberitakan menuturkan mengatakan kepada kami kepadaku aku saya dari dan
-berkata katanya keduanya mereka semuanya yaitu yakni ia dia beliau bahwa bahwasanya mendengar pernah juga sama lafazh lafadz
-haditsnya hadits ini dengan isnad sanad jalur lain lainnya yang menyebutkan riwayat meriwayatkan diriwayatkan ibnu bin binti
-radliallahu radhiallahu radhiyallahu anhu anha anhuma ta'ala namanya adalah""".split())
-ID_LEAD = set("""telah menceritakan mengabarkan memberitakan menuturkan mengatakan mengabarinya menceritakannya kepada kepadanya kami
-kepadaku kepada mereka berdua aku saya dari dan berkata katanya keduanya ia dia beliau bahwa bahwasanya bahwasannya bawasanya
+CHAIN_WORDS = set("""telah menceritakan meneritakan menceritakannya bercerita mengabarkan mengkabarkan mengabarinya memberitakan
+menuturkan mengatakan kepada kapada kami kepadaku kepadanya mereka berdua aku saya dari dan
+berkata katanya keduanya mereka semuanya yaitu yakni ia dia beliau bahwa bahwasanya bahwasannya bawasanya mendengar mendengarnya pernah
+juga sama lafazh lafadz haditsnya hadits hadis ini dengan isnad sanad jalur lain lainnya sebelumnya masih melalui periwayatan seperti seperri
+yang menyebutkan riwayat meriwayatkan diriwayatkan ibnu bin binti abu ummu
+radliallahu radhiallahu radhiyallahu radliyallahu radliyallhu anhu anha anhuma radliyallahu'anhu radliyallhu'anhu radhiyallahu'anhu radliallahu'anhu ta'ala namanya adalah
+abdullah abdurrahman ahmad ahmd hanbal hambal imam ayahku bapakku di hadapan dihadapan membaca membacakan dibacakan perawi kitab dalam pada""".split())
+ID_LEAD = set("""telah menceritakan meneritakan bercerita mengabarkan mengkabarkan memberitakan menuturkan mengatakan mengabarinya menceritakannya
+kepada kapada kepadanya kami kepadaku kepada mereka berdua aku saya dari dan berkata katanya keduanya ia dia beliau bahwa bahwasanya bahwasannya bawasanya
 sesungguhnya mendengar mendengarnya pernah diatas atas di mimbar""".split())
+KINSHIP_NARRATORS = {
+    'ayahnya', 'bapaknya', 'kakeknya', 'ibunya', 'pamannya', 'saudaranya', 'istrinya',
+    'neneknya', 'bibinya', 'putranya', 'anaknya', 'ayahku', 'bapakku', 'suaminya', 'cucunya',
+}
+GENERIC_NARRATORS = {'seseorang', 'seorang', 'mereka', 'beberapa', 'sebagian', 'orang', 'laki-laki', 'wanita', 'perempuan', 'lelaki'}
 
 def id_cut(t):
+    """Return (cut_index, last_bracketed_narrator) for Indonesian chain, or (None, None)."""
     ms = list(BR.finditer(t))
-    if len(ms) < 2 or ms[0].start() > 80:
-        return None
-    if any(w.strip(",.;:'-()").lower() not in CHAIN_WORDS for w in t[:ms[0].start()].split() if w.strip(",.;:'-()")):
-        return None
+    if not ms or ms[0].start() > 140:
+        return None, None
+    lead_seg = t[:ms[0].start()]
+    if '"' in lead_seg or '“' in lead_seg:
+        return None, None
+    lead_toks = [w.strip(",.;:'-()").lower() for w in lead_seg.split() if w.strip(",.;:'-()")]
+    if any(w not in CHAIN_WORDS and not w.startswith(('radl', 'radh')) for w in lead_toks):
+        return None, None
     end = ms[0].end()
+    last_m = ms[0]
+    chain_n = 1
     for m in ms[1:]:
         gap = t[end:m.start()]
         words = [w.strip(",.;:'-()").lower() for w in gap.split()]
-        if '"' in gap or '“' in gap or len(gap) > 120 or any(w and w not in CHAIN_WORDS for w in words):
+        if '"' in gap or '“' in gap or len(gap) > 120 or any(w and w not in CHAIN_WORDS and not w.startswith(('radl', 'radh')) for w in words):
             break
         end = m.end()
+        last_m = m
+        chain_n += 1
+    if chain_n == 1 and not any(w in ('menceritakan', 'bercerita', 'mengabarkan', 'mengkabarkan', 'meneritakan', 'dari') for w in lead_toks):
+        return None, None
     rest = t[end:]
     mm = re.match(
-        r"^[\s,;:]*(?:(?:radliallahu|radhiyallahu)\s+'anh(?:u|uma|a)\b)?[\s,;:]*(?:(?:dia|ia|beliau)\b)?\s*"
-        r"(?:(?:berkata|mengatakan|menuturkan|bahwasanya|bahwa)\b)?[\s,;:]*",
+        r"^[\s,;:]*(?:(?:radliallahu|radhiyallahu|radliyallahu|radliyallhu)\s*'?\s*anh(?:u|uma|a|um)\b)?[\s,;:]*"
+        r"(?:(?:dia|ia|beliau)\b)?\s*"
+        r"(?:(?:berkata|mengatakan|menuturkan|bahwasanya|bahwasannya|bahwa)\b)?[\s,;:]*",
         rest, re.I
     )
     j = end + (mm.end() if mm else 0)
     if 0 < j < len(t) and t[j - 1].isalnum() and t[j].isalnum():
-        return None
+        return None, None
     if '"' in t[:j] or '“' in t[:j]:
-        return None
-    return j if j < len(t) - 15 else None
+        return None, None
+    if j >= len(t) - 15:
+        return None, None
+    return j, last_m.group(0)[1:-1].strip()
 
 def id_prophet(t, i):
     m = re.compile(r"\b(?:Rasulullah|Nabi)\b").search(t, i, i + 120)
@@ -90,6 +189,24 @@ def by_name(nar):
         if m:
             return m.group(1).strip(" ,:")
     return None
+
+def narrator_by(en_by, id_last_nar, sec_en):
+    """Pick clean narrator name for the 'Narrated by ...' line when SANAD is hidden."""
+    if en_by:
+        return en_by
+    if not id_last_nar:
+        return None
+    nm = re.sub(r"\s+(?:radliallahu|radhiyallahu|radliyallahu)\s*'?\s*anh(?:u|uma|a|um)\b.*$", '', id_last_nar, flags=re.I).strip(" ,;:-")
+    low = nm.lower()
+    if not nm or len(nm) > 65:
+        return None
+    if low in KINSHIP_NARRATORS:
+        # Use the Companion's name when this section is a dedicated Companion musnad (e.g. "Musnad Buraydah al-Aslami (RA)")
+        m = re.match(r'^Musnad (.+?)\s*\(RA\)', sec_en or '')
+        return m.group(1).strip() if m else None
+    if any(w in GENERIC_NARRATORS for w in low.split()):
+        return None
+    return nm
 
 # ---- Parse musnad-ahmad.sql ----
 def parse_sql_rows(path):
@@ -489,7 +606,10 @@ def main():
     sections_meta = []
     graded_count = 0
     en_count = 0
+    ar_cut_count = 0
+    ar_prophet_count = 0
     id_cut_count = 0
+    by_count = 0
     max_file_bytes = 0
 
     for sec_no, (en_title, ar_title, idxs) in enumerate(final_sections, 1):
@@ -504,19 +624,44 @@ def main():
                     gr.append(['arn', verdict])
                     graded_count += 1
             en_txt = ''
+            en_by = None
             cut = {}
+            a_i = ar_cut_ahmad(ar)
+            if a_i:
+                cut['a'] = a_i
+                ar_cut_count += 1
             if si in en_by_si:
-                en_txt, cut_e, by = en_by_si[si]
+                en_txt, cut_e, en_by = en_by_si[si]
                 en_count += 1
                 if cut_e:
                     cut['e'] = cut_e
+            ic, id_last_nar = id_cut(idn)
+            if ic:
+                cut['i'] = ic
+                id_cut_count += 1
+            # Align start at the Prophet (SAW) when only transmission words precede it (matching tools/build_kutub.py)
+            if cut.get('a'):
+                p_a = ar_prophet(ar, cut['a'])
+                if p_a is not None:
+                    cut['a'] = p_a
+                    ar_prophet_count += 1
+                    if cut.get('e'):
+                        p_e = en_prophet(en_txt, cut['e'])
+                        if p_e:
+                            cut['e'] = p_e
+                    if cut.get('i'):
+                        p_i = id_prophet(idn, cut['i'])
+                        if p_i:
+                            cut['i'] = p_i
+            elif cut.get('i'):
+                p_i = id_prophet(idn, cut['i'])
+                if p_i:
+                    cut['i'] = p_i
+            if cut.get('a') or cut.get('e') or cut.get('i'):
+                by = narrator_by(en_by, id_last_nar, en_title)
                 if by:
                     cut['by'] = by
-            ic = id_cut(idn)
-            if ic:
-                ip = id_prophet(idn, ic)
-                cut['i'] = ip or ic
-                id_cut_count += 1
+                    by_count += 1
             rec = [hid, in_sec, ar, en_txt, idn, gr, 0, cut if cut else 0]
             recs.append(rec)
         payload = json.dumps({'h': recs}, ensure_ascii=False, separators=(',', ':'))
@@ -562,7 +707,9 @@ def main():
     print(f'Built kutub/ahmad: {len(sections_meta)} sections, {ahmad_entry["count"]} hadith')
     print(f'  Graded (Shuayb al-Arnaut): {graded_count} ({graded_count*100/ahmad_entry["count"]:.1f}%)')
     print(f'  English (Ch. 1-7): {en_count}')
+    print(f'  Arabic isnad split: {ar_cut_count} ({ar_cut_count*100/ahmad_entry["count"]:.1f}%, prophet-start: {ar_prophet_count})')
     print(f'  Indonesian isnad split: {id_cut_count} ({id_cut_count*100/ahmad_entry["count"]:.1f}%)')
+    print(f'  Narrated-by line: {by_count} ({by_count*100/ahmad_entry["count"]:.1f}%)')
     print(f'  Total size: {total_bytes/1e6:.2f} MB, largest section: {max_file_bytes/1e6:.2f} MB')
     for s in sections_meta[:15]:
         print(f'    {s["n"]:>2}. {s["en"]} ({s["count"]} hadith, #{s["first"]}-#{s["last"]})')
