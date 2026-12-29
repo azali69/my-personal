@@ -43,7 +43,7 @@ Open it at **https://azali69.github.io/my-personal/** in Chrome. On Android, use
 | Prayer times (Singapore) | MUIS, Muslim Prayer Timetable, [data.gov.sg](https://data.gov.sg/collections/2312/view) (Open Data Licence); fetched monthly by `tools/fetch_dua_prayer.py` into `prayer/muis.json` and built into the app |
 | Prayer times (elsewhere) | Calculated: Fajr 20°, Isha 18°, Shafi'i Asr, Zohor +1 min, rounded up; fitted to and checked against MUIS 2026 (within 1 minute on 99% of days in Singapore) |
 | Qibla | Great-circle bearing to the Ka'bah (21.4225° N, 39.8262° E); phone rotation sensor corrected to true north with Android's magnetic declination |
-| Hisnul Muslim | Sa'id ibn Wahf al-Qahtani, *Hisn al-Muslim*: Arabic, English, transliteration, repeat counts and Arabic audio from [hisnmuslim.com](https://www.hisnmuslim.com) (chapter 126 not served by the source) |
+| Hisnul Muslim | Sa'id ibn Wahf al-Qahtani, *Hisn al-Muslim*: Arabic, English, transliteration, repeat counts and Arabic audio from [hisnmuslim.com](https://www.hisnmuslim.com) |
 | Hadith books | Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami' at-Tirmidhi, Sunan an-Nasa'i, Sunan Ibn Majah, Muwatta Malik: Arabic, English and Indonesian from [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) (public domain); gradings of al-Albani, Shu'ayb al-Arna'ut, Zubair 'Ali Za'i and at-Tirmidhi's own verdict. Built by `tools/build_kutub.py` into `kutub/` |
 | Shama'il of at-Tirmidhi | Sunnah.com (Arabic, English, Zubair 'Ali Za'i's gradings) and al-Albani's *Mukhtasar ash-Shama'il* (his gradings). `tools/build_shamail.py` |
 | Hadith explanations | [HadeethEnc.com](https://hadeethenc.com), shown unchanged and credited. `tools/build_hadeethenc.py` |

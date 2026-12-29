@@ -2,11 +2,16 @@
 MUIS prayer timetable (data.gov.sg, Open Data Licence), kept unchanged apart from the time format (12-hour -> 24-hour)."""
 import json, os, re, sys, time, urllib.request, datetime
 UA = {'User-Agent': 'Mozilla/5.0 MyPersonalQuran/1.0 (+https://github.com/azali69/my-personal)'}
+def parse_json(b):
+    try: return json.loads(b, strict=False)
+    except json.JSONDecodeError:
+        # Upstream typo in hisnmuslim.com/api/en/126.json: missing closing quote before ": ["
+        return json.loads(re.sub(r'(\{\s*"[^"\r\n]+)(:\s*\[)', r'\1"\2', b), strict=False)
 def get(u, raw=False, tries=5):
     for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
-                b = r.read().decode('utf-8-sig'); return b if raw else json.loads(b)
+                b = r.read().decode('utf-8-sig'); return b if raw else parse_json(b)
         except Exception as e: print('retry', u, e, file=sys.stderr); time.sleep(3 * (i + 1))
     raise RuntimeError(u)
 log = []
@@ -35,24 +40,38 @@ try:
 except Exception as e: log.append(f'hisn FAILED {e!r}')
 # ---------- MUIS prayer timetable ----------
 try:
-    coll = get('https://api-production.data.gov.sg/v2/public/api/collections/2312/metadata')['data']['collectionMetadata']['childDatasets']
+    coll = list(get('https://api-production.data.gov.sg/v2/public/api/collections/2312/metadata')['data']['collectionMetadata']['childDatasets'])
+    # Ensure the published 2027 MUIS timetable dataset is included even if not yet linked to collection 2312
+    for extra_ds in ('d_834d4037a006fcf90d5793012bf67ba9',):
+        if extra_ds not in coll: coll.append(extra_ds)
     days = {}
+    def t24(v, pm):
+        h, m = map(int, re.match(r'\s*(\d{1,2})\D+(\d{2})', str(v)).groups())
+        if pm and h < 12: h += 12
+        return f'{h:02d}:{m:02d}'
+    def norm_date(v):
+        s = str(v).strip()
+        m = re.match(r'^(\d{4})-(\d{2})-(\d{2})', s)
+        if m: return f'{m.group(1)}-{m.group(2)}-{m.group(3)}'
+        m = re.match(r'^(\d{1,2})/(\d{1,2})/(\d{4})', s)
+        if m: return f'{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}'
+        return s[:10]
     for ds in coll:
         off = 0
-        while True:
-            r = get(f'https://data.gov.sg/api/action/datastore_search?resource_id={ds}&limit=1000&offset={off}')['result']
-            for x in r['records']:
-                if 'Subuh' not in x: break
-                def t24(v, pm):
-                    import re
-                    h, m = map(int, re.match(r'\s*(\d{1,2})\D+(\d{2})', v).groups())
-                    if pm and h < 12 and not (h == 12): h += 12
-                    if pm and h == 12: pass
-                    return f'{h:02d}:{m:02d}'
-                z = x['Zohor']; zh = int(re.match(r'\s*(\d{1,2})', z).group(1)); zpm = zh < 11   # Zohor is around 12:xx-13:xx; "01:10" means 13:10
-                days[x['Date'][:10]] = [t24(x['Subuh'], False), t24(x['Syuruk'], False), t24(z, zpm), t24(x['Asar'], True), t24(x['Maghrib'], True), t24(x['Isyak'], True)]
-            off += len(r['records'])
-            if not r['records'] or off >= r.get('total', 0): break
+        try:
+            while True:
+                r = get(f'https://data.gov.sg/api/action/datastore_search?resource_id={ds}&limit=1000&offset={off}')['result']
+                for x in r['records']:
+                    kx = {k.strip().lower(): v for k, v in x.items()}
+                    if 'subuh' not in kx or 'date' not in kx: break
+                    z = str(kx['zohor']); zh = int(re.match(r'\s*(\d{1,2})', z).group(1)); zpm = zh < 11   # Zohor is around 12:xx-13:xx; "01:10" means 13:10
+                    days[norm_date(kx['date'])] = [t24(kx['subuh'], False), t24(kx['syuruk'], False), t24(z, zpm), t24(kx['asar'], True), t24(kx['maghrib'], True), t24(kx['isyak'], True)]
+                off += len(r['records'])
+                time.sleep(1.0)
+                if not r['records'] or off >= r.get('total', 0): break
+        except Exception as e:
+            log.append(f'muis dataset {ds} FAILED: {e!r}')
+    if not days: raise RuntimeError('no MUIS prayer records fetched')
     os.makedirs('prayer', exist_ok=True)
     json.dump({'source': 'MUIS, Muslim Prayer Timetable, data.gov.sg (Open Data Licence)', 'datasets': coll, 'retrieved': datetime.date.today().isoformat(),
                'cols': ['Subuh', 'Syuruk', 'Zohor', 'Asar', 'Maghrib', 'Isyak'], 'days': dict(sorted(days.items()))},
