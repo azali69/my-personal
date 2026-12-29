@@ -13,7 +13,7 @@ Open it at **https://azali69.github.io/my-personal/** in Chrome. On Android, use
 - Recitation by several reciters, word highlighting as it plays
 - Hafazan: hidden text that appears as you recite, with wrong, skipped and unclear words marked, and a session history
 - Search in Arabic (harakat ignored), Malay or English; ayat with similar wording; Kamus Al-Quran by root
-- Hadith: the six books, Muwatta Malik and the Shama'il of at-Tirmidhi, with scholars' gradings, the same hadith in the other books, HadeethEnc explanations, and the hadith that quote each ayah
+- Hadith: the six books, Muwatta Malik, Musnad Imam Ahmad (26,363 hadith) and the Shama'il of at-Tirmidhi, with scholars' gradings, the same hadith in the other books, HadeethEnc explanations, and the hadith that quote each ayah
 - Sirah timeline, Sifat Solat Nabi, Solat Jumaat with the latest MUIS khutbah, Hisnul Muslim (Doa & zikir)
 - Scan & check: is a text an ayah or a hadith in the app's books, and its grading
 - Singapore prayer times (MUIS) with azan alerts, Hijri dates, qibla, mosques and musollahs
@@ -45,6 +45,7 @@ Open it at **https://azali69.github.io/my-personal/** in Chrome. On Android, use
 | Qibla | Great-circle bearing to the Ka'bah (21.4225° N, 39.8262° E); phone rotation sensor corrected to true north with Android's magnetic declination |
 | Hisnul Muslim | Sa'id ibn Wahf al-Qahtani, *Hisn al-Muslim*: Arabic, English, transliteration, repeat counts and Arabic audio from [hisnmuslim.com](https://www.hisnmuslim.com) |
 | Hadith books | Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami' at-Tirmidhi, Sunan an-Nasa'i, Sunan Ibn Majah, Muwatta Malik: Arabic, English and Indonesian from [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) (public domain); gradings of al-Albani, Shu'ayb al-Arna'ut, Zubair 'Ali Za'i and at-Tirmidhi's own verdict. Built by `tools/build_kutub.py` into `kutub/` |
+| Musnad Imam Ahmad | 26,363 hadith: vocalized Arabic and full Bahasa Indonesia from [irsyadulibad/hadits-database](https://github.com/irsyadulibad/hadits-database) (MIT); English translation for Chapters 1–7 (Abu Bakr through az-Zubair, 1,357 hadith, Nasir Khattab) via Sunnah.com / [AhmedBaset/hadith-json](https://github.com/AhmedBaset/hadith-json); Companion sections and Shu'ayb al-Arna'ut's gradings from [OpenITI/0250AH](https://github.com/OpenITI/0250AH) (ar-Risalah / Qurtubah edition, CC BY-NC-SA 4.0). Built by `tools/build_ahmad.py` into `kutub/ahmad/` |
 | Shama'il of at-Tirmidhi | Sunnah.com (Arabic, English, Zubair 'Ali Za'i's gradings) and al-Albani's *Mukhtasar ash-Shama'il* (his gradings). `tools/build_shamail.py` |
 | Hadith explanations | [HadeethEnc.com](https://hadeethenc.com), shown unchanged and credited. `tools/build_hadeethenc.py` |
 | Same hadith in other books; hadith that quote an ayah | Computed from the Arabic of the app's books (`tools/build_hadith_links.py`, `tools/build_ayah_hadith.py`); an aid for finding, not a takhrij |

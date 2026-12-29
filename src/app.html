@@ -1662,10 +1662,10 @@ const ULAMA_D={tir:[279,892],alb:[1420,1999],arn:[1438,2016],zub:[1435,2013],
   /* the compilers of the hadith books (adh-Dhahabi, Siyar A'lam an-Nubala'), the translators and authors credited in the app
      (23 Oct 2026). Salim al-Hilali (b. 1957) is living, so he has none. */
   bukhari:[256,870,'al-Bukhari'],muslim:[261,875,'Muslim'],abudawud:[275,889,'Abu Dawud'],tirmidhi:[279,892,'at-Tirmidhi'],nasai:[303,915,"an-Nasa'i"],
-  ibnmajah:[273,887,'Ibn Majah'],malik:[179,795,'Malik'],shamail:[279,892,'at-Tirmidhi'],
+  ibnmajah:[273,887,'Ibn Majah'],malik:[179,795,'Malik'],shamail:[279,892,'at-Tirmidhi'],ahmad:[241,855,'Ahmad ibn Hanbal'],
   saadi:[1376,1956,"as-Sa'di"],basmeih:[1417,1996,'Abdullah Basmeih'],qahtani:[1440,2018,"Sa'id ibn Wahf al-Qahtani"],fuad:[1388,1968,"Muhammad Fu'ad 'Abd al-Baqi"]};
 const LIVING={hil:1};
-const IMAM_K=new Set(['hanafi','maliki','shafii','hanbali','bukhari','muslim','abudawud','tirmidhi','nasai','ibnmajah','malik','shamail']);
+const IMAM_K=new Set(['hanafi','maliki','shafii','hanbali','bukhari','muslim','abudawud','tirmidhi','nasai','ibnmajah','malik','shamail','ahmad']);
 const wafTxt=k=>{ const d=ULAMA_D[k]; if(!d) return LIVING[k]?(sL()==='ms'?'masih hidup':'living'):''; const ms=sL()==='ms'; return (d[2]?(IMAM_K.has(k)?'Imam ':'')+d[2]+', ':'')+(ms?`w. ${d[0]} H / ${d[1]} M`:`d. ${d[0]} AH / ${d[1]} CE`); };
 const grWaf=k=>(ULAMA_D[k]||LIVING[k])?`<i class="wf">${esc(wafTxt(k))}</i>`:'';
 const KT_NOTE={
@@ -1676,11 +1676,14 @@ const KT_NOTE={
   nasai:"This book has sahih, hasan and da'if hadith. Each hadith shows the gradings of al-Albani and Zubair 'Ali Za'i where the source has them.",
   ibnmajah:"This book has sahih, hasan, da'if and some fabricated hadith. Each hadith shows the gradings of al-Albani, Shu'ayb al-Arna'ut and Zubair 'Ali Za'i where the source has them.",
   shamail:"Asy-Syama'il al-Muhammadiyyah of at-Tirmidhi: the Prophet's appearance, manners and daily life ﷺ. Arabic and English from Sunnah.com, with the grading of Zubair 'Ali Za'i, and al-Albani's grading from his Mukhtasar asy-Syama'il (his number in brackets) where the hadith is in it; he left out repeated chains, so a missing grading of his does not mean weak. 'Also in' gives the same hadith in the six books with their gradings. No Malay translation is openly available for this book.",
-  malik:"The Muwatta in the narration of Yahya al-Laythi. Many entries are not sayings of the Prophet ﷺ: Mawquf = a Companion's words or deeds, Maqtu' = a Successor's, and some are Imam Malik's own rulings. The only grading in the source is Salim al-Hilali's. The chain is not separated in this book, so each entry is shown in full. The English and Indonesian sometimes include rulings of Imam Malik that this Arabic copy leaves out."};
+  malik:"The Muwatta in the narration of Yahya al-Laythi. Many entries are not sayings of the Prophet ﷺ: Mawquf = a Companion's words or deeds, Maqtu' = a Successor's, and some are Imam Malik's own rulings. The only grading in the source is Salim al-Hilali's. The chain is not separated in this book, so each entry is shown in full. The English and Indonesian sometimes include rulings of Imam Malik that this Arabic copy leaves out.",
+  ahmad:"Musnad Imam Ahmad ibn Hanbal (26,363 hadith), organised by Companion musnads. This book contains sahih, hasan and da'if hadith; Shu'ayb al-Arna'ut's gradings (ar-Risalah / Qurtubah edition) are shown where matched. Full Arabic and Bahasa Indonesia translation are included; English (Nasir Khattab, via Sunnah.com) is available for the first seven Companion musnads (Abu Bakr through az-Zubair), and Bahasa Indonesia is shown for the rest."};
 // spelling only, never the meaning: Daif -> Da'if, Isnaad -> Isnad, Lighairihi -> li-ghayrihi, Muquf/Mauquf -> Mawquf
 const ktGradeTxt=s=>String(s).replace(/\bDaif\b/g,"Da'if").replace(/\bIsnaad\b/g,'Isnad').replace(/\bLighairihi\b/g,'li-ghayrihi').replace(/\b(Muquf|Mauquf)\b/g,'Mawquf').replace(/\bMawdu\b/g,"Mawdu'").replace(/\bMaqtu\b/g,"Maqtu'");
 function ktGradeCls(s){ s=String(s).toLowerCase();
   if(/mawdu|maudu|موضوع|batil|باطل|very da/.test(s)) return 'bad';
+  if(/^sahih|^isnad sahih/.test(s)) return 'ok';
+  if(/^hasan|^isnad hasan|^isnad strong|^isnad jayyid/.test(s)) return 'hasan';
   if(/da.?if|daif|ضعيف|munkar|منكر|shadh|شاذ/.test(s)) return 'weak';
   if(/sahih|صحيح/.test(s)) return 'ok';
   if(/hasan|حسن/.test(s)) return 'hasan';
@@ -1698,12 +1701,12 @@ function ktBindShow(root,onChange){ const g=root.querySelector('.kt-show'); if(!
     onChange&&onChange(); }; }
 async function ktPanel(){ const b=openPanel('kt','Hadith',`<p class="note">Loading…</p>`);
   try{ const bj=await ktGet('books2.json'); ktBooks=bj.books; ktHeV=bj.he||{}; }catch(e){ b.innerHTML='<p class="note">The hadith books need the internet the first time; after that each kitab you open is kept on the phone.</p>'; return; }
-  b.innerHTML=`<div class="kt-ttl" style="font-family:var(--ar);font-size:26px;text-align:center;color:var(--gold-hi);margin:2px 0 8px">الكتب الستة والموطأ والشمائل</div>
+  b.innerHTML=`<div class="kt-ttl" style="font-family:var(--ar);font-size:26px;text-align:center;color:var(--gold-hi);margin:2px 0 8px">الكتب الستة والموطأ والمسند والشمائل</div>
    <form id="ktAllF" class="row2" style="gap:8px;margin:0 0 8px"><input class="field" id="ktAllQ" type="search" placeholder="Search words, or e.g. Bukhari 10" aria-label="Search all the hadith books (Arabic, English, Indonesian)" style="flex:1 1 auto;min-width:0"><button class="pill primary" type="submit" style="flex:0 0 auto">Search</button></form>
    ${ktShowHtml()}
    <div id="ktTop"></div>
    <div style="margin-top:12px">${ktBooks.map(k=>`<button class="tile wide" data-b="${k.id}" style="width:100%;text-align:left;margin-bottom:8px;min-height:0;padding:12px 14px"><span style="flex:1"><b>${esc(k.en)}</b><br><small>${k.count.toLocaleString()} hadith · ${k.sections.length} kitab</small>${ULAMA_D[k.id]?`<br><small class="wf">${esc(wafTxt(k.id))}</small>`:''}<small></span><span class="ar" style="font-size:22px">${esc(k.ar)}</span></button>`).join('')}</div>
-   <p class="note" style="font-size:12px">Arabic, English and Indonesian texts from the Hadith API by fawazahmed0 (public domain). Gradings: al-Albani, Shu'ayb al-Arna'ut, Zubair 'Ali Za'i, at-Tirmidhi's own verdict, and Salim al-Hilali for the Muwatta. The Indonesian translation names no translator and is missing for some hadith; English is shown there. Kitab names are in English as in the source.</p>`;
+   <p class="note" style="font-size:12px">Arabic, English and Indonesian texts from the Hadith API by fawazahmed0 (public domain); Shama'il from Sunnah.com; Musnad Imam Ahmad Arabic and Bahasa Indonesia from irsyadulibad/hadits-database (MIT), English Ch. 1–7 from Sunnah.com, and Shu'ayb al-Arna'ut gradings via OpenITI. Gradings: al-Albani, Shu'ayb al-Arna'ut, Zubair 'Ali Za'i, at-Tirmidhi's own verdict, and Salim al-Hilali for the Muwatta.</p>`;
   ktBindShow(b);
   pinHead(b,[b.querySelector('.kt-ttl'),b.querySelector('#ktAllF'),b.querySelector('.kt-show')]);
   b.closest('.panel').querySelector('#ktAllF').onsubmit=ev=>{ ev.preventDefault(); const q=b.closest('.panel').querySelector('#ktAllQ').value.trim(); if(q.length<2){ toast('Type at least two letters'); return; } ktSearchAll(q); };
@@ -1781,7 +1784,7 @@ function ktCardClick(e,k,find,redraw){ const bmB=e.target.closest('[data-bm]'), 
    Found by comparing the Arabic matn word by word (tools/build_hadith_links.py): the other book has the same report, or
    most of it, in close wording. A finding aid, not a takhrij: the chains and gradings can differ, so each is shown as its book has it. */
 const ktRel={}, ktRelWait={};
-const KT_SHORT={bukhari:'al-Bukhari',muslim:'Muslim',abudawud:'Abu Dawud',tirmidhi:'at-Tirmidhi',nasai:"an-Nasa'i",ibnmajah:'Ibn Majah',malik:'Muwatta Malik',shamail:"Syama'il"};
+const KT_SHORT={bukhari:'al-Bukhari',muslim:'Muslim',abudawud:'Abu Dawud',tirmidhi:'at-Tirmidhi',nasai:"an-Nasa'i",ibnmajah:'Ibn Majah',malik:'Muwatta Malik',shamail:"Syama'il",ahmad:'Musnad Ahmad'};
 function ktRelHtml(id,n){ const R=ktRel[id];
   if(!R){ if(!ktRelWait[id]){ ktRelWait[id]=ktGet('rel2/'+id+'.json').then(j=>{ ktRel[id]=j; document.querySelectorAll(`.kt-rel[data-relk="${id}"]`).forEach(el=>el.innerHTML=ktRelHtml(id,+el.dataset.reln)); }).catch(()=>{ ktRelWait[id]=null; }); } return ''; }
   const L=R[n]; if(!L||!L.length||!ktBooks) return '';
@@ -1875,20 +1878,22 @@ function ktCard(k,h,show,extra,sn,q){ const [n,ref,ar0,en0,idn0,gr]=h, cut=h[7]|
   const ar=ktPart(ar0,cut.a,show,q), en=ktPart(en0,cut.e,show,q), idn=ktPart(idn0,cut.i,show,q);
   const sn0=show.has('sn'), dA=sn0?cut.a:0, dE=sn0?cut.e:0, dI=sn0?cut.i:0;
   const byLine = !show.has('sn') && cut.by ? `<div class="kt-by">Narrated by ${esc(cut.by)}</div>` : '';
-  // translations ticked; Indonesian missing in the source -> English instead (said in a note), unless English is ticked anyway
-  const noId = show.has('id') && !idn, many = (show.has('id')?1:0)+(show.has('en')?1:0) > 1;
-  const tr = []; if(show.has('id')) tr.push(idn? [many?'Bahasa Indonesia':'', idn, dI] : [many?'Bahasa Indonesia':'', show.has('en')? '' : en, dE]); if(show.has('en')) tr.push([many?'English':'', en, dE]);
+  // translations ticked; missing Indonesian -> English, missing English -> Indonesian (said in a note), unless the other is ticked anyway
+  const noId = show.has('id') && !idn, noEn = show.has('en') && !en, many = (show.has('id')?1:0)+(show.has('en')?1:0) > 1;
+  const tr = [];
+  if(show.has('id')) tr.push(idn? [many?'Bahasa Indonesia':'', idn, dI] : [many?'Bahasa Indonesia':'', show.has('en')? '' : en, dE]);
+  if(show.has('en')) tr.push(en? [many?'English':'', en, dE] : [many?'English':'', show.has('id')? '' : idn, dI]);
   const grades = gr.length? `<div class="kt-gs">${gr.map(([w,v])=>`<span class="kt-g ${ktGradeCls(v)}"><small>${esc(KT_GR[w]||w)}${grWaf(w)}</small> <b${w==='tir'?' dir="rtl" lang="ar" style="font-family:var(--ar);font-weight:400"':''}>${esc(w==='tir'?v:ktGradeTxt(v))}</b></span>`).join('')}</div>`
     : (k.id==='bukhari'||k.id==='muslim')? '' : '<div class="kt-gs"><span class="kt-g"><small>No grading in the source for this hadith</small></span></div>';
   return `<div class="card kt-card" id="kt-${n}" data-n="${n}">
    <div class="kt-ref"><span class="kt-name"><b>${esc(k.en)} ${ktN(k.id,n)}</b>${k.id==='muslim'&&ktN(k.id,n)!==String(n)?`<small>no. ${n} in this list</small>`:''}${ref&&sn!=null?`<small>Kitab ${sn} · in-book no. ${ref}</small>`:''}</span>${(()=>{ const bm=ktBmGet(k.id,n), nt=noteGet(`h:${k.id}:${n}`); return `<button class="ib kt-btn" data-bm="${n}" aria-label="Bookmark"${bm?` style="color:var(--bm${bm.c})"`:''}><svg viewBox="0 0 24 24" fill="${bm?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button><button class="ib kt-btn${nt?' on':''}" data-note="${n}" aria-label="Note">${ic('note')}</button>`; })()}<button class="ib kt-copy" data-link="${n}" aria-label="Copy link">${ic('link')}</button><button class="ib kt-copy" data-copy="${n}" aria-label="Copy">${ic('copy')}</button></div>
    ${extra||''}${grades}${byLine}
    ${show.has('ar')&&!ar?'<p class="note" style="margin:4px 0">No Arabic text in the source for this hadith.</p>':''}${show.has('ar')&&ar?`<div class="kt-ar" dir="rtl" lang="ar">${ktMarked(ar,q,dA)}</div>${h[6]?'<p class="note" style="margin:2px 0 6px">One letter of this Arabic text is damaged in the source and could not be confirmed from a second copy; it is shown as …</p>':''}`:''}
-   ${show.has('en')&&!en?'<p class="note" style="margin:4px 0">No English translation in the source for this hadith.</p>':''}${noId?`<p class="note" style="margin:4px 0">No Indonesian translation in the source for this hadith${show.has('en')?'.':'; English shown.'}</p>`:''}
+   ${noEn?`<p class="note" style="margin:4px 0">No English translation in the source for this hadith${show.has('id')||!idn?'.':'; Indonesian shown.'}</p>`:''}${noId?`<p class="note" style="margin:4px 0">No Indonesian translation in the source for this hadith${show.has('en')||!en?'.':'; English shown.'}</p>`:''}
    ${tr.filter(([,v])=>v).map(([l,v,d])=>`${l?`<div class="label" style="margin:8px 0 2px">${l}</div>`:''}<div class="kt-tr" dir="auto">${ktMarked(v,q,d)}</div>`).join('')}
    ${h[8]?`<button class="kt-he" data-he="${n}">${ic('book')}Syarah · HadeethEnc</button>`:''}
    <div class="kt-ext"><button class="kt-xl" data-ext="sh:${n}">Maktabah Syamilah ›</button><button class="kt-xl" data-ext="dr:${n}">Scholars' gradings &amp; syarah · Dorar.net ›</button></div>
-   <div class="kt-rel" data-relk=""${k.id}" data-reln="${n}">${ktRelHtml(k.id,n)}</div>
+   <div class="kt-rel" data-relk="${k.id}" data-reln="${n}">${ktRelHtml(k.id,n)}</div>
    ${(()=>{ const nt=noteGet(`h:${k.id}:${n}`); return nt?`<div class="kt-note" data-note="${n}" dir="auto">${esc(nt.t)}</div>`:''; })()}
   </div>`; }
 /* More about a hadith outside the app (Azli, 17 Oct 2026). Maktabah Syamilah has no link to a single hadith or a search
@@ -1925,7 +1930,7 @@ function shamelaHelp(words,open){ const ms=sL()==='ms';
     <p class="note" style="font-size:12px">shamela.ws: ${ms?'perpustakaan kitab turath dalam talian. Teks disalin semula sebelum dibuka.':'the online library of classical works. The text is copied again before it opens.'}</p>`);
   sheetB.querySelector('#shGo').onclick=()=>{ putClipboard(words); closeSheet(); open(); }; }
 function ktCopy(k,h){ const show=ktShow(), cut=h[7]||{}, [n,ref]=h, gr=h[5], ar=ktPart(h[2],cut.a,show), en=ktPart(h[3],cut.e,show), idn=ktPart(h[4],cut.i,show);
-  const tr=[show.has('ar')?ar:'', show.has('id')?(idn||(show.has('en')?'':en)):'', show.has('en')?en:''].filter(Boolean).join('\n\n');
+  const tr=[show.has('ar')?ar:'', show.has('id')?(idn||(show.has('en')?'':en)):'', show.has('en')?(en||(show.has('id')?'':idn)):''].filter(Boolean).join('\n\n');
   const g = gr.map(([w,v])=>`${KT_GR[w]||w}: ${w==='tir'?v:ktGradeTxt(v)}`).join('; ');
   putClipboard(`${tr}\n\n(${k.en} ${ktN(k.id,n)}${g?' · '+g:''})`).then(ok=>toast(ok?'Copied':'Could not copy')); }
 async function ktKitab(id,sn,focus,q){ const k=ktBooks.find(x=>x.id===id), s=k.sections.find(x=>x.n===sn);
@@ -1982,7 +1987,7 @@ function ktKitabBook(k,s,hs,b,focus,q){ const id=k.id, sn=s.n, pnl=document.getE
    number (Muslim: 'Abd al-Baqi's numbers, as cited) instead of searching the words (Azli, 6 Nov 2026). */
 const KT_ALIAS=[['bukhari',/^(sahih )?(al[- ]?|imam )?bukh[ao]ri$/],['muslim',/^(sahih )?(imam )?muslim$/],['abudawud',/^(sunan )?(abi|abu|abou) ?da[wu]u?d$|^abudawud$/],
   ['tirmidhi',/^((jami'?|jamiu?|sunan) )?(al[- ]?|at[- ]?)?t[ie]rmi(dh|z|d)i$/],['nasai',/^(sunan )?(al[- ]?|an[- ]?)?nasa'?i$|^nasaie$/],['ibnmajah',/^(sunan )?ibnu? ?majah?$/],
-  ['malik',/^(al[- ]?)?muwatt?a'?( (imam )?malik)?$|^malik$/],['shamail',/^(al[- ]?|asy[- ]?|ash[- ]?)?(sh|sy)ama'?il( (at[- ]?)?tirmidhi)?$|^shamail$/]];
+  ['malik',/^(al[- ]?)?muwatt?a'?( (imam )?malik)?$|^malik$/],['shamail',/^(al[- ]?|asy[- ]?|ash[- ]?)?(sh|sy)ama'?il( (at[- ]?)?tirmidhi)?$|^shamail$/],['ahmad',/^(musnad )?(imam )?ahm[ae]d( (ibn|bin) hanbal)?$/]];
 function ktRefParse(q){ const m=String(q).trim().toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').match(/^(.+?)[\s:#.,-]*(?:no\.?\s*|hadith\s*|hadis\s*)?(\d+)\s*([a-z])?$/); if(!m) return null;
   const w=m[1].trim().replace(/[\s:#.,-]+$/,''), hit=KT_ALIAS.find(([,rx])=>rx.test(w)); if(!hit) return null; return {id:hit[0], v:m[2]+(m[3]||'')}; }
 async function ktGoRef(r){ await ktPanel(); const k=(ktBooks||[]).find(x=>x.id===r.id); if(!k){ toast('That book is not in the app'); return; }
@@ -2034,7 +2039,7 @@ function noteSet(k,txt){ const all=notesAll(); txt=(txt||'').replace(/\s+$/,'');
   if(!txt){ delete all[k]; } else { const o=all[k]||{c:Date.now()}; o.t=txt; o.u=Date.now(); all[k]=o; } store.set('notes',all); }
 function noteTitle(k){ const [ty,a,b]=k.split(':');
   if(ty==='q'){ const x=A[+a]; return x? `${S[x[0]-1][1]} ${x[0]}:${x[1]}` : 'Ayah'; }
-  if(ty==='h'){ const bk=(ktBooks||[]).find(z=>z.id===a); return `${bk?bk.en:({bukhari:'Sahih al-Bukhari',muslim:'Sahih Muslim',abudawud:'Sunan Abi Dawud',tirmidhi:"Jami' at-Tirmidhi",nasai:"Sunan an-Nasa'i",ibnmajah:'Sunan Ibn Majah',malik:'Muwatta Malik',shamail:"Asy-Syama'il al-Muhammadiyyah"}[a]||a)} ${ktN(a,b)}`; }
+  if(ty==='h'){ const bk=(ktBooks||[]).find(z=>z.id===a); return `${bk?bk.en:({bukhari:'Sahih al-Bukhari',muslim:'Sahih Muslim',abudawud:'Sunan Abi Dawud',tirmidhi:"Jami' at-Tirmidhi",nasai:"Sunan an-Nasa'i",ibnmajah:'Sunan Ibn Majah',malik:'Muwatta Malik',shamail:"Asy-Syama'il al-Muhammadiyyah",ahmad:'Musnad Imam Ahmad'}[a]||a)} ${ktN(a,b)}`; }
   if(ty==='s') return 'Sirah · '+sirahTitleOf(a);
   if(ty==='d'){ const c=hisn?.chapters.find(x=>x.id===+a); return 'Doa · '+(c?c.en:'Hisn al-Muslim '+a); }
   if(ty==='j'){ const t=store.get('jumTitles',{})[a]; return (sL()==='ms'?'Solat Jumaat · ':'Jumu\'ah · ')+(t?(t[sL()]||t.en):a); }
@@ -3416,7 +3421,7 @@ function bmSheet(filter,tab){
     const go=e.target.closest('.go'); if(go){ sheetB.onclick=null; closeSheet(); document.querySelectorAll('.panel').forEach(p=>p.hidden=true); hideHome(); goAyah(+go.dataset.g); } };
 }
 function bmSheetH(filter,tabs){
-  const KN={bukhari:'Sahih al-Bukhari',muslim:'Sahih Muslim',abudawud:'Sunan Abi Dawud',tirmidhi:"Jami' at-Tirmidhi",nasai:"Sunan an-Nasa'i",ibnmajah:'Sunan Ibn Majah',malik:'Muwatta Malik',shamail:"Asy-Syama'il al-Muhammadiyyah"};
+  const KN={bukhari:'Sahih al-Bukhari',muslim:'Sahih Muslim',abudawud:'Sunan Abi Dawud',tirmidhi:"Jami' at-Tirmidhi",nasai:"Sunan an-Nasa'i",ibnmajah:'Sunan Ibn Majah',malik:'Muwatta Malik',shamail:"Asy-Syama'il al-Muhammadiyyah",ahmad:'Musnad Imam Ahmad'};
   const all=Object.entries(ktBmAll()).map(([key,v])=>{ const [b,n]=key.split(':'); return {key,b,n:+n,...v}; }).sort((x,y)=>y.t-x.t);
   const list=filter? all.filter(x=>x.c===filter) : all;
   openSheet('Bookmarks', tabs + (all.length? `
