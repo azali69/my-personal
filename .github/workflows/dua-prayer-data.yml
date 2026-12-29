@@ -1,7 +1,10 @@
 name: Update dua and prayer data
 on:
   workflow_dispatch:
-  schedule: [{cron: '23 2 2 * *'}]   # monthly: picks up next year's MUIS timetable when it is published
+  schedule:
+    - cron: '23 2 2 * *'     # monthly
+    - cron: '23 2 15 12 *'   # mid-December: pick up next year's MUIS timetable before Jan 1
+    - cron: '23 2 28 12 *'   # late-December fallback before New Year
   push:
     branches: [main]
     paths: ['tools/fetch_dua_prayer.py', '.github/workflows/dua-prayer-data.yml']

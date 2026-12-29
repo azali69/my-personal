@@ -3804,13 +3804,14 @@ function prNearCity(lat,lng){ let best=null,bd=100; for(const c of PR_CITIES){ c
   // far from every listed city: all of Japan follows one clock and, there, the Muslim World League angles
   if(!best && ((lat>30&&lat<46&&lng>129.3&&lng<146)||(lat>24&&lat<28&&lng>122.9&&lng<131.5))) best=['Japan',lat,lng,'Asia/Tokyo','mwl','Japan'];
   return best; }
-let muisExtra=null;   // a newer timetable fetched from the app's site, when the built-in one has run out
+let muisExtra=(()=>{ try{ const c=JSON.parse(localStorage.getItem('mpq_cache_muis')||'null'); return c&&c.days?c:null; }catch(e){ return null; } })();   // a newer timetable fetched from the app's site, when the built-in one has run out
+let muisFetchBusy=false, muisFetchAt=0;
 function prayerTimesFor(d){ const loc=prLoc(), off=store.get('prOff',[0,0,0,0,0,0]);
   let t=null, label='', tz=null, method=null;
   const inSG = loc.mode!=='sg' && inSingapore(loc.lat,loc.lng);
   const ovr=prMethodKey();   // a method picked by the user, instead of the place's own
-  if((loc.mode==='sg' || inSG) && (!ovr || ovr==='muis')){ tz='Asia/Singapore'; const k=ymd(d); const row=(MUIS&&MUIS.days[k])||(muisExtra&&muisExtra.days[k]);
-    if(row){ t=row.slice(); label='MUIS'; } else { const c=sunCalc(d,1.3521,103.8198,PR_METHODS.muis,tzOff(tz,d)); t=c.map((h,i)=>hhmm(h!=null&&i===2?h+1/60:h)); label='MUIS has not published this date yet, so it is calculated for Singapore'; if(!muisExtra) prFetchMuis(); } }
+  if((loc.mode==='sg' || inSG) && (!ovr || ovr==='muis')){ tz='Asia/Singapore'; const k=ymd(d); const row=(MUIS&&MUIS.days&&MUIS.days[k])||(muisExtra&&muisExtra.days&&muisExtra.days[k]);
+    if(row){ t=row.slice(); label='MUIS'; } else { const c=sunCalc(d,1.3521,103.8198,PR_METHODS.muis,tzOff(tz,d)); t=c.map((h,i)=>hhmm(h!=null&&i===2?h+1/60:h)); label='MUIS has not published this date yet, so it is calculated for Singapore'; if(!muisFetchBusy && Date.now()-muisFetchAt>60000) prFetchMuis(); } }
   else { const sgHere=loc.mode==='sg', la=sgHere?1.3521:loc.lat, lo=sgHere?103.8198:loc.lng;
     const city=sgHere ? null : loc.mode==='city' ? PR_CITIES.find(c=>c[0]===loc.name) : prNearCity(loc.lat,loc.lng); method=PR_METHODS[ovr||(city&&city[4])||'muis']; tz=sgHere?'Asia/Singapore':city?city[3]:null;
     if(ovr && store.get('prAsr','std')==='hanafi') method=Object.assign({},method,{a:2}); else if(ovr && method.a) method=Object.assign({},method,{a:1});
@@ -3818,7 +3819,14 @@ function prayerTimesFor(d){ const loc=prLoc(), off=store.get('prOff',[0,0,0,0,0,
     label='Calculated for '+(sgHere?'Singapore':loc.mode==='gps'?`your location (${(+loc.lat).toFixed(3)}, ${(+loc.lng).toFixed(3)})`:loc.name); }
   t=t.map((x,i)=>{ if(!x||!off[i]) return x; const [h,m]=x.split(':').map(Number); const v=((h*60+m+off[i])%1440+1440)%1440; return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0'); });
   return {times:t,label,tz,method}; }
-async function prFetchMuis(){ muisExtra={days:{}}; try{ const r=await fetch('https://azali69.github.io/my-personal/prayer/muis.json',{cache:'no-cache'}); if(r.ok){ muisExtra=await r.json(); } }catch(e){} }
+async function prFetchMuis(){ if(muisFetchBusy) return; muisFetchBusy=true; muisFetchAt=Date.now();
+  try{ const r=await fetch('https://azali69.github.io/my-personal/prayer/muis.json',{cache:'no-cache'});
+    if(r.ok){ const j=await r.json(); if(j&&j.days&&Object.keys(j.days).length){
+      const extra={}; for(const [k,v] of Object.entries(j.days)){ if(!(MUIS&&MUIS.days&&MUIS.days[k])) extra[k]=v; }
+      if(Object.keys(extra).length){ muisExtra={days:extra}; try{ localStorage.setItem('mpq_cache_muis',JSON.stringify(muisExtra)); }catch(_){}
+        if(!document.getElementById('prayer')?.hidden) prRender();
+        if(!document.getElementById('home')?.hidden) renderSalahCard();
+        prSchedule(); } } } }catch(e){} finally { muisFetchBusy=false; } }
 function atOf(d,t,tz){ const [h,m]=t.split(':').map(Number); if(!tz) return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
   const u=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),h,m); return u-tzOff(tz,new Date(u))*3600000; }
 /* the place's clock differs from the phone's (e.g. Tokyo chosen while in Singapore) */
@@ -4965,7 +4973,9 @@ document.addEventListener('click',e=>{ if(!IS_ANDROID_APP || !(window.AndroidExt
 async function khutbahBox(box,ms){ if(!box) return; const all='https://www.muis.gov.sg/resources/khutbah-and-religious-advice/khutbah/';
   const base=`<div class="label">${ms?'Khutbah Jumaat MUIS':'MUIS Friday khutbah'}</div>`;
   box.innerHTML=base+`<a class="tile wide sr-cont" href="${all}" target="_blank" rel="noopener"><span style="flex:1"><small>muis.gov.sg</small><br><b>${ms?'Semua khutbah MUIS':'All MUIS khutbahs'}</b></span>›</a>`;
-  let j=null; try{ j=await dlGet('kutub','../khutbah/latest.json',{wide:true,fresh:true}); }catch(e){}   // asked afresh on every opening (not kept in memory while the app stays open); the kept copy is only for offline if(!j||!(j.items||[]).length) return;
+  // asked afresh on every opening (not kept in memory while the app stays open); the kept copy is only for offline
+  let j=null; try{ j=await dlGet('kutub','../khutbah/latest.json',{wide:true,fresh:true}); }catch(e){}
+  if(!j||!(j.items||[]).length) return;
   const want=ms?'ms':'en', its=j.items.filter(x=>!x.lang||x.lang===want), other=j.items.find(x=>x.lang===(ms?'en':'ms')&&x.date===(its[0]||{}).date);
   box.innerHTML=base+[its[0],other,its[1]].filter(Boolean).map(x=>`<a class="tile wide sr-cont" href="${esc(x.url)}" target="_blank" rel="noopener"><span style="flex:1"><small>${esc(x.date||'')}</small><br><b>${esc(x.title)}</b></span>›</a>${x.pdf?`<a class="sl-src" style="margin:0 0 8px 14px;display:inline-block" href="${esc(x.pdf)}" data-name="${esc(x.title)}" target="_blank" rel="noopener">PDF ›</a>`:''}`).join('')+`<a class="sl-src" style="margin:2px 0 10px 4px;display:inline-block" href="${all}" target="_blank" rel="noopener">${ms?'Semua khutbah MUIS':'All MUIS khutbahs'} ›</a>`; }
 /* ---- Back to where you came from (Azli, 15 Oct 2026) ----

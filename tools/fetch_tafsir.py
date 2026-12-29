@@ -46,14 +46,19 @@ def page_blocks(src):
     return intro, blocks
 LOG = []; os.makedirs('tafsir', exist_ok=True)
 def fetch_key(k):
-    os.makedirs(f'tafsir/{k}', exist_ok=True); n = 0; use_api = not k.endswith('_saadi')
+    staged = {}; n = 0; use_api = not k.endswith('_saadi')
     for s in range(1, 115):
         rows = []
         if use_api:
-            try: rows = get(f'{API}/translation/sura/{k}/{s}', tries=2)['result']
-            except Exception: pass
-            if not rows and s == 1: use_api = False     # this key is not served by the API: read the pages instead
-        if rows:
+            try:
+                rows = get(f'{API}/translation/sura/{k}/{s}', tries=3)['result']
+            except Exception as e:
+                if s == 1:
+                    use_api = False     # this key is not served by the API: read the pages instead
+                else:
+                    raise RuntimeError(f'API failed on surah {s}: {e}') from e
+        if use_api:
+            if not rows: raise RuntimeError(f'empty API result for {k} surah {s}')
             out = {'key': k, 'sura': s, 'ayat': [[int(r['aya']), r['translation'], r.get('footnotes')] for r in rows]}
             n += len(rows)
         else:
@@ -61,9 +66,13 @@ def fetch_key(k):
             if not blocks: raise RuntimeError(f'no text for surah {s}')
             out = {'key': k, 'sura': s, 'intro': intro, 'blocks': blocks}
             n += sum(b[1] - b[0] + 1 for b in blocks)
-        json.dump(out, open(f'tafsir/{k}/{s:03d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+        staged[s] = json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
         time.sleep(0.3)
-    h = hashlib.sha256(b''.join(open(f'tafsir/{k}/{s:03d}.json', 'rb').read() for s in range(1, 115))).hexdigest()[:16]
+    os.makedirs(f'tafsir/{k}', exist_ok=True)
+    for s, payload in staged.items():
+        with open(f'tafsir/{k}/{s:03d}.json', 'wb') as fh:
+            fh.write(payload)
+    h = hashlib.sha256(b''.join(staged[s] for s in range(1, 115))).hexdigest()[:16]
     old = {}
     try: old = json.load(open('tafsir/index.json')).get(k, {})
     except Exception: pass
@@ -76,6 +85,9 @@ try: index = json.load(open('tafsir/index.json'))
 except Exception: index = {}
 for k in KEYS:
     try: fetch_key(k)
-    except Exception as e: LOG.append(f'{k}: FAILED {e!r}'); print(k, 'FAILED', e, file=sys.stderr)
+    except Exception as e:
+        LOG.append(f'{k}: FAILED {e!r}')
+        print(f'::warning title=Tafsir refresh failed ({k})::{k} failed ({e}); keeping existing data intact')
+        print(k, 'FAILED', e, file=sys.stderr)
 json.dump(index, open('tafsir/index.json', 'w'), ensure_ascii=False, indent=1)
 open('tafsir/fetch-log.txt', 'w').write('\n'.join(LOG) + '\n')

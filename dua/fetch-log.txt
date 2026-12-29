@@ -1,3 +1,2 @@
-hisn chapter 126 (What to say when you feel frightened) not available: RuntimeError('http://www.hisnmuslim.com/api/en/126.json')
-hisn: 131 chapters, 266 items
-muis: 1096 days, 2024-01-01 to 2026-12-31
+hisn: 132 chapters, 267 items
+muis: 1461 days, 2024-01-01 to 2027-12-31

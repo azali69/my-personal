@@ -52,6 +52,20 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk "out/My-Personal-Quran-v$V.apk"
           sha256sum out/*.apk
 
+      - name: Verify APK signature and metadata
+        run: |
+          BT="$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/* | sort -V | tail -n 1)"
+          APK="out/My-Personal-Quran-v${V}.apk"
+          "$BT/apksigner" verify --print-certs "$APK" | tee certs.txt
+          grep -qi "8e0ae8ffb7c8e823489a5c9285a56c2e14969ca67d4d10ee35de40481d1fc702" certs.txt || {
+            echo "::error::APK signing certificate fingerprint mismatch; refusing to ship incompatible update"
+            exit 1
+          }
+          "$BT/aapt2" dump badging "$APK" | head -n 5 | tee badging.txt
+          grep -q "name='net.azli.mypersonalquran'" badging.txt
+          grep -q "versionCode='${{ github.run_number }}'" badging.txt
+          grep -q "versionName='${V}'" badging.txt
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
