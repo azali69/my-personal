@@ -526,15 +526,22 @@ def main():
         sz = os.path.getsize(fpath)
         if sz > max_file_bytes:
             max_file_bytes = sz
-        ns = [r[0] for r in recs]
+        ns = sorted({int(r[0]) for r in recs})
+        runs = []
+        for n in ns:
+            if runs and n == runs[-1][1] + 1:
+                runs[-1][1] = n
+            else:
+                runs.append([n, n])
         sections_meta.append({
-            'n': str(sec_no),
+            'n': sec_no,
             'en': en_title,
             'ar': ar_title,
-            'first': min(ns),
-            'last': max(ns),
+            'first': ns[0],
+            'last': ns[-1],
             'count': len(recs),
             'v': hashlib.md5(payload.encode('utf-8')).hexdigest()[:8],
+            'r': runs,
         })
 
     # 5. Update kutub/books2.json (preserving all existing books + shamail, adding ahmad)
