@@ -748,10 +748,12 @@ a.tile{text-decoration:none;color:inherit}
 <div class="toast" id="toast" role="status"></div>
 
 <script type="application/json" id="qdata">%%DATA%%</script>
+<script type="application/json" id="srdata">%%SHORT_RUKU%%</script>
 <script>
 "use strict";
 /* ============================ DATA ============================ */
 const D = JSON.parse(document.getElementById('qdata').textContent);
+const SRK = JSON.parse(document.getElementById('srdata').textContent); // [surah, startAyah, endAyah, title]
 const A = D.A;               // [surah, ayah, uthmani, imlaei, page, juz, ms, en, enFootnotes, wordmap|0]
 const S = D.S;               // [arName, latinName, msMeaning, enMeaning, M|D, ayahCount]
 const N = A.length;
@@ -759,6 +761,9 @@ const surahStart = []; A.forEach((a,g)=>{ if(a[1]===1) surahStart[a[0]] = g; });
 const pageStart = []; A.forEach((a,g)=>{ if(pageStart[a[4]]===undefined) pageStart[a[4]] = g; });
 pageStart[605] = N;
 const rukuStarts = new Set(D.R.map(([s,v])=>surahStart[s]+v-1));
+const srukuStarts = new Set(SRK.map(([s,v])=>surahStart[s]+v-1));
+const srukuByG = new Int16Array(N).fill(-1);
+SRK.forEach(([s,a1,a2],i)=>{ const g0=surahStart[s]+a1-1, g1=surahStart[s]+a2-1; for(let g=g0;g<=g1;g++) srukuByG[g]=i; });
 const BASMALA = A[0][2];
 const AR_DIG = '٠١٢٣٤٥٦٧٨٩';
 const arNum = n => String(n).replace(/\d/g, d=>AR_DIG[d]);
@@ -926,6 +931,7 @@ function applyLook(){
 function isBlockStart(g){
   if (A[g][1]===1) return true;
   if (st.blocks==='ruku') return rkIsStart(g);
+  if (st.blocks==='sruku') return srIsStart(g);
   if (st.blocks==='mine') return false;
   return false;
 }
@@ -977,14 +983,16 @@ const TONES={mine:' sh2',myruku:' mr'};
 let rkPar=null, rkParKey='';
 function rkTone(g){ const k=st.blocks; if(k!==rkParKey){ rkPar=new Uint8Array(N); let p=1; for(let i=0;i<N;i++){ if(i>0 && isBlockStart(i)) p^=1; rkPar[i]=p; } rkParKey=k; } return rkPar[g]?' rk':''; }
 
-function wshade(g,w){ const t=TONES[st.blocks]; if(t) return myBlockAt(P_(g,w))<0?'':t; return st.blocks==='ruku'?rkTone(g):''; }
-function ashade(g){ const t=TONES[st.blocks]; if(t) return myBlockInAyah(g)<0?'':t; return st.blocks==='ruku'?rkTone(g):''; }
+function wshade(g,w){ const t=TONES[st.blocks]; if(t) return myBlockAt(P_(g,w))<0?'':t; return (st.blocks==='ruku'||st.blocks==='sruku')?rkTone(g):''; }
+function ashade(g){ const t=TONES[st.blocks]; if(t) return myBlockInAyah(g)<0?'':t; return (st.blocks==='ruku'||st.blocks==='sruku')?rkTone(g):''; }
 function sameGroup(pg,pw,g,w){ if(TONES[st.blocks]){ const a=myBlockAt(P_(pg,pw)); return a>=0 && a===myBlockAt(P_(g,w)); } return pg===g || !isBlockStart(g); }
-/* ---- Ruku' sections (Tanzil), read-only; your own sections are My ruku' (myr) ---- */
+/* ---- Ruku' sections (Tanzil) and Short ruku' (QUL + thematic segments), read-only; your own sections are My ruku' (myr) ---- */
 function rkIsStart(g){ return A[g][1]===1 || rukuStarts.has(g); }
+function srIsStart(g){ return A[g][1]===1 || srukuStarts.has(g); }
 function blockFor(g){
   if(TONES[st.blocks]){ const i=myBlockInAyah(g); if(i<0) return null; const b=curSet()[i]; return {g0:Pg(b.s),g1:Pg(b.e),b,label:blockLabel(b)}; }
   if(st.blocks==='ruku'){ const [a,z]=blockRange(g); return {g0:a,g1:z,b:null,label:`Ruku' ${A[a][0]}:${A[a][1]}–${A[z][1]}`}; }
+  if(st.blocks==='sruku'){ const i=srukuByG[g]; if(i<0) return null; const [s,a1,a2,th]=SRK[i]; const rng=a1===a2?`${s}:${a1}`:`${s}:${a1}–${a2}`; return {g0:surahStart[s]+a1-1,g1:surahStart[s]+a2-1,b:null,title:th,label:`Short ruku' ${rng}`}; }
   return null; }
 function blockRange(g){
   let a=g; while(a>0 && !isBlockStart(a)) a--;
@@ -1068,7 +1076,6 @@ const HDR=[64581, 64582, 64583, 64586, 64587, 64590, 64591, 64593, 64594, 64595,
 function surahFrame(n,set){ const s=S[n-1]; return `<div class="mline hd"><div class="shdr hdr-${set}" role="heading" aria-label="سورة ${esc(s[0])}"><span class="ow"><span class="orn">&#${HDR[n-1]};</span><span class="sn">${arNum(n)}</span><small>آياتها ${arNum(s[5])}</small></span></div></div>`; }
 function buildPage(p){
   const lines=D.L[p-1], first=A[pageStart[p]];
-  const shade=new Map(); for(let g=pageStart[p]; g<pageStart[p+1]; g++) shade.set(g, shadeOf(g));
   const toks=new Map(); const tok=(g,t)=>{ if(!toks.has(g)) toks.set(g,A[g][2].split(' ')); return toks.get(g)[t]; };
   let h=`<div class="pagehead tight">${headName(p)}${juzLabel(first[5])}</div><div class="mpage${p<=2?' short':''}" id="mpage">`;
   for(const items of lines){
@@ -1139,7 +1146,6 @@ let glyphOff=false, turnSeq=0, glyphEverOk=false, pageReady=Promise.resolve(), p
 const G_EM=17.0;   // printed line width in em (QUL metrics: 42501 / 2500 units)
 function buildGlyph(p,set){
   const lines=D.G.P[p-1], first=A[pageStart[p]];
-  const shade=new Map(); for(let g=pageStart[p]; g<pageStart[p+1]; g++) shade.set(g, shadeOf(g));
   let h=`<div class="pagehead tight">${headName(p)}${juzLabel(first[5])}</div><div class="mpage gpage${p<=2?' short':''}" id="mpage" style="font-family:'${set}p${p}'">`;
   for(const ln of lines){
     if(ln[0]==='h'){ h+=surahFrame(ln[1],set); continue; }
@@ -1441,6 +1447,7 @@ function setSheet(){
   <div class="actions"><button id="openHist">${ic('hist')}Hafazan history</button><button id="openAbout">${ic('info')}Sources &amp; verification</button></div>`);
   const note=()=>{ document.getElementById('blkNote').innerHTML = st.blocks==='ruku'
     ? "Gold shading follows the original <b>ruku'</b> sections, marked ع in many mushafs: one section shaded light gold, the next unshaded, in turn through the whole Qur'an. To make your own, use My ruku'."
+    : st.blocks==='sruku' ? "Gold shading follows <b>Short ruku'</b> (1,127 shorter contextual passages, averaging half a page, for Hafazan): one section shaded light gold, the next unshaded, in turn. Tap any ayah or the blocks button to see the passage context and start Hafazan."
     : st.blocks==='myruku' ? `Blue shading shows <b>My ruku'</b>. Add or delete them from the blocks button in the top bar. You have ${st.myr.length}.`
     : st.blocks==='mine' ? `Long-press a word, keep holding and drag to the last word, then tap <b>Make block</b>. Or use the blocks button in the top bar to enter numbers. You have ${st.myb.length} block${st.myb.length===1?'':'s'} on this device.`
     : 'No shading. The waqf signs inside the text are always shown.'; };
@@ -2373,7 +2380,7 @@ function tafsirSheet(g){
   };
   draw(); }
 /* Blocks panel: on/off, mode, add by numbers, list */
-const MODES=[['off','Off'],['ruku',"Ruku' (original)"],['myruku',"My ruku'"],['mine','My blocks']];
+const MODES=[['off','Off'],['ruku',"Ruku' (original)"],['sruku',"Short ruku'"],['myruku',"My ruku'"],['mine','My blocks']];
 const SETNAME={myb:'My blocks',myr:"My ruku'"};
 function blocksSheet(g,tab){
   const cur=g ?? st.sel ?? pageStart[st.page]; const a=A[cur], s=a[0];
@@ -2384,10 +2391,18 @@ function blocksSheet(g,tab){
   const shown=arr.map((b,i)=>[b,i]).filter(([b])=>!onlyS || A[Pg(b.s)][0]<=sNow && A[Pg(b.e)][0]>=sNow);
   const list=shown.map(([b,i])=>`<li><input type="checkbox" class="bkc" data-i="${i}" aria-label="Select" style="width:20px;height:20px;accent-color:var(--accent);flex:none"><span class="dot" style="--c:${dotc(i)};border:1px solid var(--line)"></span><span class="t"><b>${esc(blockLabel(b))}</b><small>Page ${A[Pg(b.s)][4]}</small></span>
      <button data-go="${i}">Go</button><button data-hz="${i}">Hafazan</button><button data-del="${i}" aria-label="Delete">✕</button></li>`).join('');
+  const srCur=srukuByG[cur];
+  const srList=st.blocks==='sruku'? SRK.map((x,i)=>[x,i]).filter(([x])=>x[0]===sNow).map(([x,i])=>{
+    const [sn,a1,a2,th]=x, g0=surahStart[sn]+a1-1, rng=a1===a2?`${sn}:${a1}`:`${sn}:${a1}–${a2}`;
+    const sh=rkTone(g0)?'color-mix(in srgb,#c79a3a 28%,var(--bg))':'var(--bg)';
+    return `<li${i===srCur?' style="background:var(--shade);border-radius:10px;padding:6px 8px"':''}><span class="dot" style="--c:${sh};border:1px solid var(--line)"></span><span class="t"><b>${rng}</b><span style="display:block;font-size:13px;line-height:1.35;margin:1px 0">${esc(th)}</span><small style="display:block">Page ${A[g0][4]} · ${a2-a1+1} ayat</small></span>
+     <button data-srgo="${i}">Go</button><button data-srhz="${i}">Hafazan</button></li>`; }).join('') : '';
   openSheet("Waqaf & ibtida'", `
    <div class="label" style="margin-top:0">Show on the page</div>
    <div class="seg" id="bkMode">${MODES.map(([v,l])=>`<button data-v="${v}" aria-pressed="${st.blocks===v}">${l}</button>`).join('')}</div>
-   <p class="note">Gold: original ruku' (read-only). Blue: My ruku'. Green: My blocks.</p>
+   <p class="note">Gold: original ruku' / Short ruku' (read-only). Blue: My ruku'. Green: My blocks.</p>
+   ${st.blocks==='sruku'?`<div class="label">Short ruku' in ${esc(S[sNow-1][1])}</div>
+   <ul class="blist" style="list-style:none;padding:0;margin:6px 0 12px">${srList}</ul>`:''}
    <div class="label">Edit</div>
    <div class="seg" id="bkTab"><button data-t="myr" aria-pressed="${tab==='myr'}">My ruku' · ${st.myr.length}</button><button data-t="myb" aria-pressed="${tab==='myb'}">My blocks · ${st.myb.length}</button></div>
    <div class="grid3" style="margin-top:8px"><label>From</label>
@@ -2400,8 +2415,8 @@ function blocksSheet(g,tab){
    ${shown.length?`<ul class="blist" style="list-style:none;padding:0;margin:8px 0 0">${list}</ul>`:`<p class="empty">None in this surah.</p>`}
    <div class="row2" style="margin-top:10px"><button class="pill" id="bSel" disabled>Delete selected</button>${shown.length?`<button class="pill" id="bAllS">Select all shown</button>`:''}</div>
    <div class="row2" style="margin-top:8px"><button class="pill" id="bClr">Delete all ${arr.length} in the whole Qur'an</button></div>`:`<p class="empty">No ${SETNAME[tab]} yet.</p>`}`);
-  document.getElementById('bkMode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; st.blocks=b.dataset.v; if(st.blocks!=='off') store.set('lastBlocks',st.blocks);
-    sheetB.querySelectorAll('#bkMode button').forEach(x=>x.setAttribute('aria-pressed',x===b)); save(); syncBlkBtn(); rerender(); };
+  document.getElementById('bkMode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const prev=st.blocks; st.blocks=b.dataset.v; if(st.blocks!=='off') store.set('lastBlocks',st.blocks);
+    save(); syncBlkBtn(); rerender(); if(prev==='sruku'||st.blocks==='sruku') blocksSheet(cur,tab); else sheetB.querySelectorAll('#bkMode button').forEach(x=>x.setAttribute('aria-pressed',x===b)); };
   document.getElementById('bkTab').onclick=e=>{ const b=e.target.closest('button'); if(b) blocksSheet(cur,b.dataset.t); };
   const bkF=document.getElementById('bkF'); if(bkF) bkF.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; store.set('bkOnlyS',b.dataset.f==='s'); blocksSheet(cur,tab); };
   const bSel=document.getElementById('bSel'), ticks=()=>[...sheetB.querySelectorAll('.bkc:checked')].map(x=>+x.dataset.i);
@@ -2423,7 +2438,9 @@ function blocksSheet(g,tab){
     if(p2<p1) return toast('The end must come after the start');
     saveRange(p1,p2,tab,false); goPage(A[g1][4]); blocksSheet(g1,tab); };
   sheetB.onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
-    if(b.dataset.go){ const x=arr[+b.dataset.go]; closeSheet(); goAyah(Pg(x.s)); }
+    if(b.dataset.srgo){ const x=SRK[+b.dataset.srgo]; closeSheet(); goAyah(surahStart[x[0]]+x[1]-1); }
+    else if(b.dataset.srhz){ const x=SRK[+b.dataset.srhz]; closeSheet(); startHz(surahStart[x[0]]+x[1]-1, surahStart[x[0]]+x[2]-1); }
+    else if(b.dataset.go){ const x=arr[+b.dataset.go]; closeSheet(); goAyah(Pg(x.s)); }
     else if(b.dataset.hz){ const x=arr[+b.dataset.hz]; closeSheet(); startHz(Pg(x.s),Pg(x.e),{s:x.s,e:x.e}); }
     else if(b.dataset.del){ arr.splice(+b.dataset.del,1); saveSet(tab); rerender(); blocksSheet(cur,tab); }
     else if(b.id==='bClr'){ if(b.dataset.sure){ st[tab]=[]; saveSet(tab); rerender(); blocksSheet(cur,tab); } else { b.dataset.sure='1'; b.textContent=`Tap again: deletes all ${arr.length} everywhere`; } } };
@@ -2453,6 +2470,7 @@ function ayahSheet(g){
   const a=A[g], bf=blockFor(g);
   openSheet(`${S[a[0]-1][1]} ${a[0]}:${a[1]}`, `
    <p class="note" style="margin-top:0">${esc(st.lang==='ms'?a[6]:a[7])}</p>
+   ${bf&&bf.title?`<p class="note" style="margin-top:4px"><b>${esc(bf.label)}:</b> ${esc(bf.title)}</p>`:''}
    <div class="label" style="margin-top:4px">Bookmark</div>
    <div class="bmrow" id="aBm">${BMC.map(([c,l])=>`<button class="bmc" style="--c:var(--bm${c})" data-c="${c}" aria-label="${l}" aria-pressed="${st.bm[g]?.c===c}"></button>`).join('')}${st.bm[g]?'<button class="pill" id="aBmX">Remove</button>':''}</div>
    <div class="label">Actions</div>
@@ -3374,7 +3392,7 @@ function hzSheet(){
    <div class="actions">
     ${store.get('hzResume',null)!=null?(()=>{ const g=store.get('hzResume'); return `<button id="hRes">${ic('mic')}Carry on from where you stopped: ${A[g][0]}:${A[g][1]} (${esc(S[A[g][0]-1][1])}), until I stop</button>`; })():''}
     <button id="hP">${ic('mic')}This page (${A[g0][0]}:${A[g0][1]} – ${A[g1][0]}:${A[g1][1]})</button>
-    ${bf?`<button id="hB">${ic('blk')}${esc(bf.label)}</button>`:''}
+    ${bf?`<button id="hB">${ic('blk')}${esc(bf.label)}${bf.title?` — ${esc(bf.title)}`:''}</button>`:''}
    </div>
    <div class="label">Custom range</div>
    <div class="row2"><select class="field" id="hs" style="flex:2;min-width:150px">${S.map((s,i)=>`<option value="${i+1}"${i+1===cs?' selected':''}>${i+1}. ${esc(s[1])}</option>`).join('')}</select>
@@ -3467,7 +3485,7 @@ function aboutSheet(){
    <li><b>Recitation checking</b>Uses the browser's speech recognition (in Chrome, Google's service; your audio is sent to it). Word judging adapted from Tilawi quran-asr (MIT). It checks words only. It does not judge tajwid, makhraj, or where you stop and start.</li>
   </ul>
   <div class="label">About the blocks</div>
-  <p class="note">The Ayah app's thematic highlighting does not publish its source, so it is not copied here. Ruku' sections are a long-standing division of the mushaf by theme. "My blocks" lets you mark your own waqaf and ibtida' units, for example from your teacher.</p>`);
+  <p class="note">The Ayah app's thematic highlighting does not publish its source, so it is not copied here. Original Ruku' sections are the 556 traditional divisions of the mushaf. <b>Short ruku'</b> provides 1,127 shorter contextual passages (averaging half a page) built for Hafazan from open sources: the Quranic Universal Library (QUL / Tarteel Ayah Themes) for 73 surahs and open thematic segments (islamic-library-data) for 41 shorter surahs. "My ruku'" and "My blocks" let you mark your own waqaf and ibtida' units, for example from your teacher.</p>`);
   const want=D.hash;
   Promise.all([sha(A.map(a=>a[2]).join('\n')), sha(A.map(a=>a[6]).join('\n')), sha(A.map(a=>a[7]).join('\n'))]).then(([q,m,e])=>{
     const ok=q===want.uthmani && m===want.ms && e===want.en; const el=document.getElementById('integ'); if(!el) return;
