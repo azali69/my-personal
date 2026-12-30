@@ -617,7 +617,16 @@ a.tile{text-decoration:none;color:inherit}
 .he-ul{padding-inline-start:20px;line-height:1.65}.he-ul li{margin:4px 0}
 .he-wm dt{font-weight:700;color:var(--gold-hi);margin-top:6px}.he-wm dd{margin:2px 0 6px;line-height:1.6}
 .he-hr{border:0;border-top:1px solid color-mix(in srgb,var(--gold) 40%,transparent);margin:22px 0}
-#ktE p{line-height:1.7}
+.he-hadith-ar{margin:10px 0 8px;padding:10px 12px;border-inline-end:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent);border-radius:8px;font-family:var(--ar);font-size:calc(var(--arsize) * 0.72);line-height:1.95;text-align:right}
+#ktE p,#syE p{line-height:1.7}
+.sy-off{margin:10px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:12px;background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.sy-off .actions{margin-top:8px}
+.sy-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.sy-tag{font-size:11.5px;padding:2px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);opacity:.9}
+.sy-tag.ok{border-color:color-mix(in srgb,#22c55e 55%,transparent);color:#86efac}
+.sy-ar-snip{font-family:var(--ar);font-size:16px;line-height:1.65;opacity:.78;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.sy-pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sy-pills .pill{font-size:13px;padding:6px 11px}
 .linkish{background:none;border:0;padding:2px 4px;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;opacity:.85}
 .hcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
 .hcal .hd{text-align:center;font-size:12px;opacity:.7;padding:2px 0}
@@ -712,7 +721,7 @@ a.tile{text-decoration:none;color:inherit}
 <header class="top"><div class="top-in">
   <button class="ib" id="btnHome" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z"/></svg></button>
   <button class="ib" id="btnNav" aria-label="Surahs and pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.115</small></button>
+  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.116</small></button>
   <button class="ib" id="btnBlk" aria-label="Waqaf and ibtida' colours" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="5" rx="1.5" fill="currentColor" fill-opacity=".25"/><rect x="4" y="14" width="16" height="5" rx="1.5"/></svg></button>
   <button class="ib" id="btnBm" aria-label="Bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button>
   <button class="ib" id="btnSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -944,6 +953,7 @@ const APP_LANG=store.get('appLang','en'), I18N_MS={
 "Google sign-in failed: ": "Log masuk Google gagal: ",
 "Green": "Hijau",
 "Hadith": "Hadis",
+"Hadith commentary in BM, BI & English · offline": "Huraian hadis dalam BM, BI & Inggeris · luar talian",
 "Hadith number": "Nombor hadis",
 "Hadith number, e.g. 8 or 8a": "Nombor hadis, cth. 8 atau 8a",
 "Hadith on this ayah": "Hadis tentang ayat ini",
@@ -1064,6 +1074,7 @@ const APP_LANG=store.get('appLang','en'), I18N_MS={
 "Night blue": "Biru malam",
 "No Arabic text for this hadith": "Tiada teks Arab untuk hadis ini",
 "No Arabic text in the source for this hadith.": "Tiada teks Arab dalam sumber untuk hadis ini.",
+"No BM, BI or English commentary found for this hadith.": "Tiada huraian BM, BI atau Inggeris ditemui bagi hadis ini.",
 "No English translation in the source for this hadith.": "Tiada terjemahan Inggeris dalam sumber untuk hadis ini.",
 "No English translation in the source for this hadith; Indonesian shown.": "Tiada terjemahan Inggeris dalam sumber untuk hadis ini; teks Indonesia dipaparkan.",
 "No Indonesian translation in the source for this hadith; English shown.": "Tiada terjemahan Indonesia dalam sumber untuk hadis ini; teks Inggeris dipaparkan.",
@@ -2239,8 +2250,8 @@ function hadithSheet(g){ let lang=store.get('hdLang', st.lang==='en'?'en':'id');
    which are 95-97% identical to al-Albani's rulings (his rulings as printed in those editions), so they are not independent. */
 const ktMem=new Map();
 async function ktGet(path){ if(ktMem.has(path)) return ktMem.get(path);
-  // a kept kitab is re-downloaded when its version in books2.json changes (corrected or improved data)
-  const pm=/^(\w+)\/(\d+)\.json$/.exec(path), sv=(pm&&ktBooks ? (pm[1]==='he'? ktHeV[pm[2]] : ktBooks.find(x=>x.id===pm[1])?.sections.find(x=>x.n===+pm[2])?.v) : '')||'';
+  // a kept kitab or syarah file is re-downloaded when its version in books2.json changes (corrected or improved data)
+  const pm=/^(\w+)\/([\w-]+)\.json$/.exec(path), sv=(pm&&ktBooks ? (pm[1]==='he'? ktHeV[pm[2]] : ktBooks.find(x=>x.id===pm[1])?.sections.find(x=>x.n===+pm[2])?.v) : '')||'';
   // the book lists, Sirah, Sifat Solat, Jumaat, the khutbah and the Kamus are small or change: fetched fresh when online
   const j=await dlGet('kutub',path,{v:sv,wide:true,fresh:/^(books2?\.json$|\.\.\/)/.test(path)}); ktMem.set(path,j); return j; }
 const KT_GR={tir:'at-Tirmidhi',alb:'al-Albani',arn:"Shu'ayb al-Arna'ut",zub:"Zubair 'Ali Za'i",hil:'Salim al-Hilali'};
@@ -2393,32 +2404,227 @@ async function ktRelSheet(id,n,p,fromId,fromN,sn){ const k=(ktBooks||[]).find(x=
   const ret=window.__relRet; window.__relRet=null;
   sheetB.querySelector('#relGo').onclick=()=>{ closeSheet(); ktOpenHadith(id,n,s.n).then(()=>{ if(ret) navRetSet('panel',ret.go,ret.label); }); }; }
 /* ---- Syarah from HadeethEnc.com (Encyclopedia of Translated Prophetic Hadiths) ----
-   Their explanation, lessons and word meanings, in Bahasa Melayu, Indonesian, English and Arabic, shown unchanged
-   (their terms: credit them, no changes). Linked to our hadith by text (tools/build_hadeethenc.py). */
-const HE_L={ms:['BM','Bahasa Melayu',{ex:'Huraian',hi:'Pengajaran hadis',wm:'Makna perkataan',rf:'Rujukan',src:'Sumber'}],
-  id:['BI','Bahasa Indonesia',{ex:'Penjelasan',hi:'Faedah hadis',wm:'Kosakata',rf:'Referensi',src:'Sumber'}],
-  en:['ENG','English',{ex:'Explanation',hi:'Benefits from the hadith',wm:'Word meanings',rf:'References',src:'Source'}],
-  ar:['AR','العربية',{ex:'الشرح',hi:'من فوائد الحديث',wm:'معاني الكلمات',rf:'المراجع',src:'المصدر'}]};
+   Arabic is shown for the hadith text only; commentary (explanation, benefits, word meanings) is in
+   Bahasa Melayu (BM), Bahasa Indonesia (BI) and English (ENG), shown unchanged per HadeethEnc terms.
+   Available both inside linked hadith cards (heOpen) and via the dedicated Syarah Home tile (syarahPanel),
+   with 1-tap full offline saving into Cache Storage (mpq-tafsir). */
+const HE_L={
+  ms:['BM','Bahasa Melayu',{ex:'Huraian',hi:'Pengajaran hadis',wm:'Makna perkataan',rf:'Rujukan',src:'Sumber',ar:'Matan Hadis (Arab)',tr:'Terjemahan Hadis'}],
+  id:['BI','Bahasa Indonesia',{ex:'Penjelasan',hi:'Faedah hadis',wm:'Kosakata',rf:'Referensi',src:'Sumber',ar:'Matan Hadis (Arab)',tr:'Terjemahan Hadis'}],
+  en:['ENG','English',{ex:'Explanation',hi:'Benefits from the hadith',wm:'Word meanings',rf:'References',src:'Source',ar:'Arabic Hadith',tr:'Hadith Translation'}]};
+function hePickLang(e,pref){
+  const av=Object.keys(HE_L).filter(L=>e&&e[L]);
+  if(!av.length) return null;
+  const st0=pref||store.get('heLang','');
+  if(av.includes(st0)) return st0;
+  if(sL()==='ms'){ if(av.includes('ms')) return 'ms'; if(av.includes('id')) return 'id'; }
+  const show=ktShow();
+  return ['ms','id','en'].find(L=>show.has(L)&&av.includes(L)) || av[0];
+}
+function heRenderOne(i,e,L,opts={}){
+  const x=e[L], t=HE_L[L][2], av=Object.keys(HE_L).filter(z=>e[z]);
+  const para=v=>String(v||'').split(/\n+/).filter(Boolean).map(p=>`<p dir="auto">${esc(p)}</p>`).join('');
+  const arHadith=(e.ar&&e.ar.hadeeth)||'';
+  const bks=(opts.showBooks && Array.isArray(e.bk) && e.bk.length)? e.bk : [];
+  return `<div class="seg he-lang" data-i="${i}">${av.map(z=>`<button data-l="${z}" aria-pressed="${z===L}" title="${HE_L[z][1]}">${HE_L[z][0]}</button>`).join('')}</div>
+   ${x.title?`<h3 class="he-t" dir="auto">${esc(x.title)}</h3>`:''}
+   <div class="kt-gs"><span class="kt-g ${ktGradeCls(e.ar?.grade||x.grade||'')}"><small>HadeethEnc</small> <b>${esc(x.grade||'')}</b></span>${x.attribution?`<span class="kt-g"><b>${esc(x.attribution)}</b></span>`:''}</div>
+   ${arHadith?`<div class="label" style="margin-top:10px">${t.ar}</div><div class="he-hadith-ar" dir="rtl" lang="ar">${esc(arHadith)}</div>`:''}
+   ${x.hadeeth?`<div class="label" style="margin-top:10px">${t.tr}</div><blockquote class="he-q" dir="auto">${esc(x.hadeeth)}</blockquote>`:''}
+   ${x.explanation?`<div class="label">${t.ex}</div>${para(x.explanation)}`:''}
+   ${x.hints?.length?`<div class="label">${t.hi}</div><ul class="he-ul" dir="auto">${x.hints.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}
+   ${x.words_meanings?.length?`<div class="label">${t.wm}</div><dl class="he-wm" dir="auto">${x.words_meanings.map(w=>`<dt>${esc(w.word||'')}</dt><dd>${esc(w.meaning||'')}</dd>`).join('')}</dl>`:''}
+   ${x.reference?`<div class="label">${t.rf}</div>${para(x.reference)}`:''}
+   ${bks.length?`<div class="label">${sL()==='ms'?'Buka dalam Kitab Hadis':'Open in Hadith Collection'}</div><div class="sy-pills">${bks.map(([bk,num])=>`<button class="pill" data-sybk="${esc(bk)}:${num}">${ic('book')}${esc(KT_SHORT[bk]||bk)} ${ktN(bk,num)} ›</button>`).join('')}</div>`:''}
+   <p class="note" style="margin-top:14px">${t.src}: HadeethEnc.com, Encyclopedia of Translated Prophetic Hadiths, shown unchanged. <a href="https://hadeethenc.com/${L}/browse/hadith/${i}" target="_blank" rel="noopener">hadeethenc.com/${L}/browse/hadith/${i}</a></p>`;
+}
 async function heOpen(k,h){ const ids=h[8]||[]; const b=openPanel('ktE','Syarah · '+k.en+' '+h[0],'<p class="note">Loading…</p>');
-  let es=[]; try{ for(const i of ids){ const f=await ktGet(`he/${i%32}.json`); if(f[i]) es.push([i,f[i]]); } }catch(e){ b.innerHTML='<p class="note">The explanation needs the internet the first time; after that it is kept on the phone.</p>'; return; }
-  if(!es.length){ b.innerHTML='<p class="note">No explanation found.</p>'; return; }
-  const show=ktShow(), pick=e=>{ const av=Object.keys(HE_L).filter(L=>e[L]); const st0=store.get('heLang',''); if(av.includes(st0)) return st0;
-    if(av.includes('ms')) return 'ms'; return ['id','en','ar'].find(L=>show.has(L)&&av.includes(L)) || av[0]; };
-  const one=(i,e,L)=>{ const x=e[L], t=HE_L[L][2], ar=L==='ar', D=ar?' dir="rtl" lang="ar" class="he-ar"':' dir="auto"';
-    const para=v=>String(v||'').split(/\n+/).filter(Boolean).map(p=>`<p${D}>${esc(p)}</p>`).join('');
-    return `<div class="seg he-lang" data-i="${i}">${Object.keys(HE_L).filter(z=>e[z]).map(z=>`<button data-l="${z}" aria-pressed="${z===L}" title="${HE_L[z][1]}">${HE_L[z][0]}</button>`).join('')}</div>
-     ${x.title?`<h3 class="he-t"${D}>${esc(x.title)}</h3>`:''}
-     <div class="kt-gs"><span class="kt-g ${ktGradeCls(e.ar?.grade||x.grade||'')}"><small>HadeethEnc</small> <b>${esc(x.grade||'')}</b></span>${x.attribution?`<span class="kt-g"><b>${esc(x.attribution)}</b></span>`:''}</div>
-     <blockquote class="he-q"${D}>${esc(x.hadeeth||'')}</blockquote>
-     ${x.explanation?`<div class="label">${t.ex}</div>${para(x.explanation)}`:''}
-     ${x.hints?.length?`<div class="label">${t.hi}</div><ul class="he-ul"${D}>${x.hints.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}
-     ${x.words_meanings?.length?`<div class="label">${t.wm}</div><dl class="he-wm"${D}>${x.words_meanings.map(w=>`<dt>${esc(w.word||'')}</dt><dd>${esc(w.meaning||'')}</dd>`).join('')}</dl>`:''}
-     ${x.reference?`<div class="label">${t.rf}</div>${para(x.reference)}`:''}
-     <p class="note" style="margin-top:14px">${t.src}: HadeethEnc.com, Encyclopedia of Translated Prophetic Hadiths, shown unchanged. <a href="https://hadeethenc.com/${L}/browse/hadith/${i}" target="_blank" rel="noopener">hadeethenc.com/${L}/browse/hadith/${i}</a></p>`; };
-  const draw=()=>{ b.innerHTML=es.map(([i,e])=>`<div class="he-one" data-i="${i}">${one(i,e,e.__L||(e.__L=pick(e)))}</div>`).join('<hr class="he-hr">')
-    + (es.length>1?'':'') + `<p class="note" style="font-size:12px">The explanation is linked to this hadith by matching its text; HadeethEnc may quote a different narration of the same hadith.</p>`; };
+  let es=[]; try{ for(const i of ids){ const f=await ktGet(`he/${i%32}.json`); if(f[i]&&hePickLang(f[i])) es.push([i,f[i]]); } }catch(e){ b.innerHTML='<p class="note">The explanation needs the internet the first time; after that it is kept on the phone.</p>'; return; }
+  if(!es.length){ b.innerHTML='<p class="note">No BM, BI or English commentary found for this hadith.</p>'; return; }
+  const draw=()=>{ b.innerHTML=es.map(([i,e])=>`<div class="he-one" data-i="${i}">${heRenderOne(i,e,e.__L||(e.__L=hePickLang(e)),{showBooks:false})}</div>`).join('<hr class="he-hr">')
+    + `<p class="note" style="font-size:12px">The explanation is linked to this hadith by matching its text; HadeethEnc may quote a different narration of the same hadith.</p>`; };
   draw(); b.onclick=e=>{ const x=e.target.closest('.he-lang [data-l]'); if(!x) return; const i=x.closest('.he-lang').dataset.i, en=es.find(z=>String(z[0])===i); if(!en) return;
     en[1].__L=x.dataset.l; store.set('heLang',x.dataset.l); draw(); }; }
+/* ---- Dedicated Syarah Home tile (Arabic hadith + offline BM / BI / ENG commentary) ---- */
+let syIdx=null, syOffRun=0;
+const syBmAll=()=>store.get('syBm',{});
+const syBmGet=id=>syBmAll()[String(id)]||null;
+function syBmSet(id,c,title){ const m=syBmAll(); if(!c) delete m[String(id)]; else m[String(id)]={c,t:Date.now(),title:title||''}; store.set('syBm',m); }
+function syPrefLang(){ const v=store.get('heLang',''); return HE_L[v]?v:(sL()==='ms'?'ms':'en'); }
+function syCatTitle(c,L){ if(L==='ms') return c.ms||c.id_t||c.en; if(L==='id') return c.id_t||c.ms||c.en; return c.en||c.id_t||c.ms; }
+function syItemTitle(it,L){ const [,,,,,tm,ti,te]=it; if(L==='ms') return tm||ti||te; if(L==='id') return ti||tm||te; return te||ti||tm; }
+function syLangBadges(mask){ const out=[]; if(mask&1) out.push('BM'); if(mask&2) out.push('BI'); if(mask&4) out.push('ENG'); return out; }
+async function syLoadIndex(){
+  if(!ktBooks){ try{ const bj=await ktGet('books2.json'); ktBooks=bj.books; ktHeV=bj.he||{}; }catch(e){} }
+  if(syIdx) return syIdx;
+  syIdx=await ktGet('he/index.json');
+  return syIdx;
+}
+async function syOffCount(){
+  try{
+    const c=await caches.open('mpq-tafsir');
+    let ok=0;
+    for(let k=0;k<32;k++){
+      const r=await c.match('https://mpq.local/kutub/he/'+k+'.json',{ignoreSearch:true});
+      if(r) ok++;
+    }
+    return ok;
+  }catch(e){ return 0; }
+}
+async function sySaveOffline(btn,msgEl,onDone){
+  const my=++syOffRun, ms=sL()==='ms';
+  if(btn) btn.disabled=true;
+  let ok=0, fail=0;
+  const upd=()=>{ if(msgEl&&my===syOffRun) msgEl.textContent=ms?`Menyimpan syarah luar talian… ${ok} / 32`:`Saving Syarah for offline reading… ${ok} / 32`; };
+  upd();
+  try{ await syLoadIndex(); }catch(e){ fail++; }
+  for(let k=0;k<32;k+=4){
+    if(my!==syOffRun) return;
+    await Promise.all([0,1,2,3].map(async d=>{
+      const j=k+d; if(j>=32) return;
+      try{ await ktGet(`he/${j}.json`); ok++; }catch(e){ fail++; }
+      upd();
+    }));
+  }
+  if(my!==syOffRun) return;
+  if(btn) btn.disabled=false;
+  if(msgEl) msgEl.textContent = fail
+    ? (ms?`Disimpan ${ok}/32 bahagian. ${fail} gagal; cuba lagi dengan internet yang stabil.`:`Saved ${ok}/32 packs. ${fail} failed; try again with a steady connection.`)
+    : (ms?`Semua ${syIdx?.total?.toLocaleString()||''} syarah (BM · BI · ENG + matan Arab) disimpan untuk bacaan luar talian.`:`All ${syIdx?.total?.toLocaleString()||''} Syarah entries (BM · BI · ENG + Arabic hadith) are saved for offline reading.`);
+  if(!fail && onDone) onDone();
+}
+async function syarahPanel(){
+  const ms=sL()==='ms';
+  const b=openPanel('sy','Syarah',`<p class="note">${ms?'Memuatkan…':'Loading…'}</p>`);
+  let idx;
+  try{ idx=await syLoadIndex(); }catch(e){
+    b.innerHTML=`<p class="note">${ms?'Indeks Syarah memerlukan internet kali pertama; selepas itu ia disimpan di telefon untuk bacaan luar talian.':'The Syarah index needs the internet the first time; after that it is kept on the phone for offline reading.'}</p>`;
+    return;
+  }
+  const draw=async()=>{
+    const L=syPrefLang(), cached=await syOffCount(), allOff=cached>=32;
+    const lc=idx.langs||{}, bkc=idx.books||{};
+    const last=store.get('syLast',null);
+    const bms=Object.entries(syBmAll()).map(([k,v])=>({key:k,c:v.c||'1',t:v.t||0,label:v.title||('Syarah #'+k)})).sort((a,b)=>b.t-a.t);
+    const bookOrder=['bukhari','muslim','abudawud','tirmidhi','nasai','ibnmajah','malik','ahmad','shamail'].filter(id=>bkc[id]);
+    b.innerHTML=`
+     <div class="kt-ttl" style="font-family:var(--ar);font-size:26px;text-align:center;color:var(--gold-hi);margin:2px 0 8px">شرح الحديث</div>
+     <form id="sySearchF" class="row2" style="gap:8px;margin:0 0 8px"><input class="field" id="syQ" type="search" placeholder="${ms?'Cari syarah (BM, BI, Inggeris atau Arab)…':'Search Syarah (BM, BI, English or Arabic)…'}" style="flex:1 1 auto;min-width:0"><button class="pill primary" type="submit" style="flex:0 0 auto">${ms?'Cari':'Search'}</button></form>
+     <div class="seg" id="syLangSeg" style="margin:0 0 6px">${['ms','id','en'].map(z=>`<button data-l="${z}" aria-pressed="${z===L}" title="${HE_L[z][1]}">${HE_L[z][0]} · ${(lc[z]||0).toLocaleString()}</button>`).join('')}</div>
+     <div class="sy-off" id="syOffBox">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+       <span><b>${allOff?(ms?'Sedia Luar Talian':'Offline Ready'):(ms?'Bacaan Luar Talian':'Offline Reading')}</b><br><small class="note" id="syOffMsg" style="margin:0">${allOff?(ms?`Semua ${idx.total.toLocaleString()} syarah disimpan di telefon (matan Arab + huraian BM / BI / ENG).`:`All ${idx.total.toLocaleString()} Syarah entries saved on this device (Arabic hadith + BM / BI / ENG commentary).`):(ms?`${cached}/32 bahagian disimpan. Muat turun sekali (~13 MB) untuk baca tanpa internet.`:`${cached}/32 packs saved. Save once (~13 MB) to read all BM, BI & English commentary offline.`)}</small></span>
+       ${allOff?'':`<button class="pill primary" id="syOffBtn">${ic('copy')}${ms?'Simpan semua luar talian':'Save all offline'}</button>`}
+      </div>
+     </div>
+     ${last?`<button class="tile wide" id="syCont" style="width:100%;text-align:left;margin:8px 0 4px;min-height:0;padding:12px 14px"><span style="flex:1"><b>${ms?'Sambung baca':'Continue reading'}</b><br><small>${esc(last.title||('Syarah #'+last.id))}</small></span><span style="font-size:20px">›</span></button>`:''}
+     <div id="syBmBox">${bmTopHtml('sy',bms,ms)}</div>
+     <div class="label">${ms?'Ikut Topik':'Browse by Topic'} · ${idx.total.toLocaleString()}</div>
+     <div class="sy-pills" id="syLangFilt">
+      <button class="pill" data-lf="all">${ms?'Semua Syarah':'All Syarah'} (${idx.total.toLocaleString()})</button>
+      <button class="pill" data-lf="ms">BM (${(lc.ms||0).toLocaleString()})</button>
+      <button class="pill" data-lf="id">BI (${(lc.id||0).toLocaleString()})</button>
+      <button class="pill" data-lf="en">ENG (${(lc.en||0).toLocaleString()})</button>
+     </div>
+     <div id="syCats">${(idx.cats||[]).map(c=>`<button class="tile wide" data-cat="${c.id}" style="width:100%;text-align:left;margin-bottom:6px;min-height:0;padding:11px 14px"><span style="flex:1"><b>${esc(syCatTitle(c,L))}</b><br><small>${c.c.toLocaleString()} ${ms?'hadis bersyarah':'hadiths with commentary'}${c.subs?.length?` · ${c.subs.length} ${ms?'subtopik':'subtopics'}`:''}</small></span><span style="font-size:20px">›</span></button>`).join('')}</div>
+     ${bookOrder.length?`<div class="label">${ms?'Ikut Kitab Hadis':'Browse by Hadith Book'}</div><div class="sy-pills" id="syBooks">${bookOrder.map(id=>`<button class="pill" data-bk="${id}">${esc(KT_SHORT[id]||id)} (${bkc[id].toLocaleString()})</button>`).join('')}</div>`:''}
+     <p class="note" style="font-size:12px;margin-top:14px">${ms?'Sumber: HadeethEnc.com (Ensiklopedia Hadis Nabawi Terjemahan), dipaparkan tanpa perubahan. Teks Arab untuk matan hadis sahaja; huraian dalam Bahasa Melayu, Bahasa Indonesia dan Inggeris.':'Source: HadeethEnc.com (Encyclopedia of Translated Prophetic Hadiths), shown unchanged. Arabic for the hadith text only; commentary in Bahasa Melayu, Bahasa Indonesia and English.'}</p>`;
+    pinHead(b,[b.querySelector('.kt-ttl'),b.querySelector('#sySearchF'),b.querySelector('#syLangSeg')]);
+    const pnl=b.closest('.panel');
+    pnl.querySelector('#sySearchF').onsubmit=ev=>{ ev.preventDefault(); const q=pnl.querySelector('#syQ').value.trim(); if(q.length<2){ toast(ms?'Taip sekurang-kurangnya dua huruf':'Type at least two letters'); return; } syarahList({q}); };
+    pnl.querySelector('#syLangSeg').onclick=ev=>{ const x=ev.target.closest('[data-l]'); if(!x) return; store.set('heLang',x.dataset.l); draw(); };
+    b.querySelector('#syOffBtn')?.addEventListener('click',ev=>sySaveOffline(ev.currentTarget,b.querySelector('#syOffMsg'),()=>draw()));
+    b.querySelector('#syCont')?.addEventListener('click',()=>syarahOpen(last.id));
+    b.onclick=ev=>{
+      if(bmTopClick(ev,draw,k=>syarahOpen(+k))) return;
+      const lf=ev.target.closest('[data-lf]'); if(lf){ syarahList({lang:lf.dataset.lf==='all'?'':lf.dataset.lf}); return; }
+      const ct=ev.target.closest('[data-cat]'); if(ct){ syarahList({catId:+ct.dataset.cat}); return; }
+      const bk=ev.target.closest('[data-bk]'); if(bk){ syarahList({bookId:bk.dataset.bk}); return; }
+    };
+  };
+  document.getElementById('sy').__redraw=draw;
+  await draw();
+}
+function syarahList(opts={}){
+  if(!syIdx) return;
+  const ms=sL()==='ms', L=syPrefLang();
+  let curSub=opts.subId||0, curLang=opts.lang||'', curQ=(opts.q||'').trim(), limit=40;
+  const catObj=opts.catId? (syIdx.cats||[]).find(c=>c.id===opts.catId) : null;
+  const title = opts.q ? `${ms?'Carian Syarah':'Syarah Search'} · ${opts.q}`
+    : catObj ? syCatTitle(catObj,L)
+    : opts.bookId ? `Syarah · ${KT_SHORT[opts.bookId]||opts.bookId}`
+    : curLang ? `Syarah · ${HE_L[curLang][1]}`
+    : (ms?'Semua Syarah':'All Syarah');
+  const b=openPanel('syL',title,'');
+  const filterItems=()=>{
+    let list=syIdx.items||[];
+    if(opts.catId) list=list.filter(it=>it[1].includes(opts.catId));
+    if(curSub) list=list.filter(it=>it[2].includes(curSub));
+    if(opts.bookId) list=list.filter(it=>it[4].some(x=>x[0]===opts.bookId));
+    if(curLang){ const bit=curLang==='ms'?1:curLang==='id'?2:4; list=list.filter(it=>(it[3]&bit)!==0); }
+    if(curQ){
+      const isAr=/[\u0600-\u06FF]/.test(curQ);
+      if(isAr){ const qa=normAr(curQ); list=list.filter(it=>normAr(it[9]).includes(qa)); }
+      else { const ql=curQ.toLowerCase(); list=list.filter(it=>(it[5]+' '+it[6]+' '+it[7]+' '+it[8]).toLowerCase().includes(ql)); }
+    }
+    return list;
+  };
+  const draw=()=>{
+    const list=filterItems(), shown=list.slice(0,limit);
+    const lcur=syPrefLang();
+    b.innerHTML=`
+     <div class="row2" style="gap:8px;margin-bottom:8px"><input class="field" id="syLQ" type="search" value="${esc(curQ)}" placeholder="${ms?'Tapis dalam senarai ini…':'Filter this list…'}" style="flex:1 1 auto;min-width:0"><button class="pill" id="syLGo">${ms?'Cari':'Filter'}</button></div>
+     <div class="sy-pills" id="syLLang">${[['',ms?'Semua':'All'],['ms','BM'],['id','BI'],['en','ENG']].map(([v,lbl])=>`<button class="pill" data-l="${v}" aria-pressed="${curLang===v}">${lbl}</button>`).join('')}</div>
+     ${catObj&&catObj.subs?.length?`<div class="sy-pills" id="syLSub"><button class="pill" data-sub="0" aria-pressed="${!curSub}">${ms?'Semua subtopik':'All subtopics'} (${catObj.c})</button>${catObj.subs.map(s=>`<button class="pill" data-sub="${s.id}" aria-pressed="${curSub===s.id}">${esc(syCatTitle(s,lcur))} (${s.c})</button>`).join('')}</div>`:''}
+     <p class="note" style="margin:4px 0 8px">${list.length.toLocaleString()} ${ms?'syarah ditemui':'Syarah entries'}${list.length>shown.length?` · ${ms?'memaparkan':'showing'} ${shown.length}`:''}</p>
+     <div id="syRows">${shown.length?shown.map(it=>{
+       const [id,,,mask,bks,,,,gr,arSnip]=it, t=syItemTitle(it,curLang||lcur), langs=syLangBadges(mask);
+       return `<button class="tile wide" data-syid="${id}" style="width:100%;text-align:left;margin-bottom:8px;min-height:0;padding:11px 14px;display:block">
+        <b style="display:block;line-height:1.35">${esc(t||('Hadith #'+id))}</b>
+        ${arSnip?`<div class="sy-ar-snip" dir="rtl" lang="ar">${esc(arSnip)}</div>`:''}
+        <div class="sy-badges">${langs.map(x=>`<span class="sy-tag">${x}</span>`).join('')}${gr?`<span class="sy-tag ${ktGradeCls(gr)}">${esc(gr)}</span>`:''}${bks.slice(0,2).map(([bk,n])=>`<span class="sy-tag">${esc(KT_SHORT[bk]||bk)} ${ktN(bk,n)}</span>`).join('')}</div>
+       </button>`;
+     }).join(''):`<p class="note">${ms?'Tiada syarah yang sepadan.':'No matching Syarah found.'}</p>`}</div>
+     ${list.length>shown.length?`<div class="actions" style="margin:12px 0"><button id="syMore">${ms?'Papar lagi':'Show more'} (${Math.min(40,list.length-shown.length)})</button></div>`:''}`;
+    b.querySelector('#syLGo').onclick=()=>{ curQ=b.querySelector('#syLQ').value.trim(); limit=40; draw(); };
+    b.querySelector('#syLQ').onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); curQ=ev.target.value.trim(); limit=40; draw(); } };
+    b.querySelector('#syLLang').onclick=ev=>{ const x=ev.target.closest('[data-l]'); if(!x) return; curLang=x.dataset.l; limit=40; draw(); };
+    b.querySelector('#syLSub')?.addEventListener('click',ev=>{ const x=ev.target.closest('[data-sub]'); if(!x) return; curSub=+x.dataset.sub; limit=40; draw(); });
+    b.querySelector('#syMore')?.addEventListener('click',()=>{ limit+=40; draw(); });
+    b.querySelector('#syRows').onclick=ev=>{ const x=ev.target.closest('[data-syid]'); if(x) syarahOpen(+x.dataset.syid, curLang||undefined); };
+  };
+  draw();
+}
+async function syarahOpen(id,prefLang){
+  const ms=sL()==='ms';
+  const b=openPanel('syE','Syarah',`<p class="note">${ms?'Memuatkan…':'Loading…'}</p>`);
+  if(!ktBooks){ try{ const bj=await ktGet('books2.json'); ktBooks=bj.books; ktHeV=bj.he||{}; }catch(e){} }
+  let entry=null;
+  try{ const shard=await ktGet(`he/${id%32}.json`); entry=shard[String(id)]||null; }catch(e){
+    b.innerHTML=`<p class="note">${ms?'Syarah ini memerlukan internet kali pertama, atau ketik "Simpan semua luar talian" di halaman Syarah.':'This Syarah needs the internet the first time, or tap "Save all offline" on the Syarah page.'}</p>`;
+    return;
+  }
+  if(!entry){ b.innerHTML=`<p class="note">${ms?'Syarah tidak ditemui.':'Syarah entry not found.'}</p>`; return; }
+  let curL=hePickLang(entry,prefLang);
+  if(!curL){ b.innerHTML=`<p class="note">${ms?'Tiada huraian BM, BI atau Inggeris bagi hadis ini.':'No BM, BI or English commentary available for this hadith.'}</p>`; return; }
+  const saveLast=()=>{ const t=(entry[curL]&&entry[curL].title)||('Syarah #'+id); store.set('syLast',{id,title:t}); document.getElementById('sy')?.__redraw?.(); };
+  saveLast();
+  const draw=()=>{
+    const bm=syBmGet(id), ttl=(entry[curL]&&entry[curL].title)||('Syarah #'+id);
+    b.innerHTML=`<div class="row2" style="justify-content:flex-end;gap:6px;margin-bottom:4px">
+      <button class="ib kt-btn" id="syBmBtn" aria-label="${ms?'Penanda':'Bookmark'}"${bm?` style="color:var(--bm${bm.c})"`:''}><svg viewBox="0 0 24 24" fill="${bm?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button>
+     </div>
+     <div class="he-one" data-i="${id}">${heRenderOne(id,entry,curL,{showBooks:true})}</div>`;
+    b.querySelector('#syBmBtn').onclick=()=>bmColSheet(ms?'Penanda Syarah':'Syarah bookmark',bm&&bm.c,c=>{ syBmSet(id,c,ttl); draw(); document.getElementById('sy')?.__redraw?.(); });
+  };
+  draw();
+  b.onclick=ev=>{
+    const x=ev.target.closest('.he-lang [data-l]');
+    if(x){ curL=x.dataset.l; store.set('heLang',curL); saveLast(); draw(); return; }
+    const bk=ev.target.closest('[data-sybk]');
+    if(bk){ const [bid,num]=bk.dataset.sybk.split(':'); ktOpenHadith(bid,+num); }
+  };
+}
 /* The kitab a hadith number is in. Some kitab's number range overlaps the next one (a few out-of-order numbers in the
    source, e.g. Tirmidhi's Tafsir runs 2950-3723), so the narrowest kitab that covers the number is taken. */
 /* The kitab that really holds hadith n: looked up in the runs of numbers each kitab holds ("r", tools/add_ranges.py). A few kitab are out of number order in the sources (at-Tirmidhi 2298, Ibn Majah 2435), so first..last alone is not enough; it stays as the fallback. */
@@ -2634,6 +2840,7 @@ function noteTitle(k){ const [ty,a,b]=k.split(':');
   if(ty==='d'){ const c=hisn?.chapters.find(x=>x.id===+a); return 'Doa · '+(c?c.en:'Hisn al-Muslim '+a); }
   if(ty==='j'){ const t=store.get('jumTitles',{})[a]; return (sL()==='ms'?'Solat Jumaat · ':'Jumu\'ah · ')+(t?(t[sL()]||t.en):a); }
   if(ty==='p'){ const t=store.get('solatTitles',{})[a]; return (sL()==='ms'?'Sifat Solat · ':'Prayer · ')+(t?(t[sL()]||t.en):a); }
+  if(ty==='y'){ return (syBmGet(a)||{}).title||('Syarah #'+a); }
   const n=noteGet(k); return (n&&n.t.split('\n')[0].slice(0,60))||'Note'; }
 /* The note editor. extra: {open:fn, label} adds a button to go to the ayah or hadith. */
 function noteSheet(k,extra,onDone){ const n=noteGet(k);
@@ -2655,7 +2862,8 @@ function noteOpenTarget(k){ const [ty,a,b]=k.split(':');
   if(ty==='s'){ sirahOpen(a); }
   if(ty==='d'){ duaOpen(+a); }
   if(ty==='p'){ solatOpen(a); }
-  if(ty==='j'){ solatOpen(a,'jumuah'); } }
+  if(ty==='j'){ solatOpen(a,'jumuah'); }
+  if(ty==='y'){ syarahOpen(+a); } }
 function notesPanel(){ const draw=()=>{ const all=notesAll(), f=store.get('notesF','all'), q=(b.querySelector('#nQ')?.value||'').trim().toLowerCase();
     let ks=Object.keys(all).filter(k=>f==='all'||k[0]===f[0]).sort((x,y)=>all[y].u-all[x].u);
     if(q) ks=ks.filter(k=>(all[k].t+' '+noteTitle(k)).toLowerCase().includes(q));
@@ -4054,7 +4262,7 @@ function histSheet(){
 async function sha(s){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function aboutSheet(){
   openSheet('Sources & verification', `
-  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.115.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
+  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.116.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
   <div class="card" style="padding:10px 12px;margin:8px 0"><b>${sL()==='ms'?'Penafian':'Disclaimer'}</b><p class="note" style="margin:4px 0 0">${sL()==='ms'?'Untuk kegunaan peribadi sahaja: percuma, tidak dijual dan tidak boleh digunakan secara komersial. Kandungan milik penerbit masing-masing (disenaraikan di bawah) dan dipaparkan tanpa diubah. Sirah, Sifat Solat dan Solat Jumaat ditulis untuk aplikasi ini daripada sumber yang dinamakan. Ini alat bantu belajar, bukan fatwa: rujuk ulama yang berkelayakan untuk hukum.':'For personal use only: free, not for sale, and not to be used commercially. The contents belong to their publishers (listed below) and are shown unchanged. The Sirah, Sifat Solat and Solat Jumaat are written for this app from the sources named in them. This is a study aid, not a fatwa: ask a qualified scholar for rulings.'}</p></div>
   <p id="integ" class="note">Checking the text in this copy of the app…</p>
   <ul class="src">
@@ -4139,6 +4347,7 @@ const homeIc={
  bm:["#fb7185","#be123c","<path d=\"M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z\" fill=\"#fff\"/><path d=\"M12 7.2l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z\" fill=\"#be123c\"/>"],
  dua:["#10b981","#047857","<circle cx=\"12\" cy=\"9.5\" r=\"5.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1\" stroke-opacity=\".55\"/><circle cx=\"12.00\" cy=\"3.90\" r=\"1.35\" fill=\"#fff\"/><circle cx=\"14.80\" cy=\"4.65\" r=\"1.35\" fill=\"#fff\"/><circle cx=\"16.85\" cy=\"6.70\" r=\"1.35\" fill=\"#fff\"/><circle cx=\"17.60\" cy=\"9.50\" r=\"1.35\" fill=\"#fff\"/><circle cx=\"16.85\" cy=\"12.30\" r=\"1.35\" fill=\"#fff\"/><circle cx=\"14.80\" cy=\"14.35\" r=\"1.35\" fill=\"#fff\"/><circle cx=\"9.20\" cy=\"14.35\" r=\"1.35\" fill=\"#fff\"/><circle cx=\"7.15\" cy=\"12.30\" r=\"1.35\" fill=\"#fff\"/><circle cx=\"6.40\" cy=\"9.50\" r=\"1.35\" fill=\"#fff\"/><circle cx=\"7.15\" cy=\"6.70\" r=\"1.35\" fill=\"#fff\"/><circle cx=\"9.20\" cy=\"4.65\" r=\"1.35\" fill=\"#fff\"/><path d=\"M12 15.1v2.4\" stroke=\"#fde68a\" stroke-width=\"1.6\"/><path d=\"M10.6 17.5h2.8l.8 4h-4.4z\" fill=\"#fde68a\"/>"],
  kutub:["#d97706","#92400e","<path d=\"M6 4.5h10.5a2 2 0 0 1 2 2V18\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\"/><path d=\"M4 6.5a2 2 0 0 1 2-2 2 2 0 0 1 2 2v12.8a1.7 1.7 0 0 0 1.7 1.7h9.6a2 2 0 0 0 2-2V18H9.7\" fill=\"#fff\" fill-opacity=\".92\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M10.5 9h5.5M10.5 12h5.5M10.5 15h3.5\" stroke=\"#92400e\" stroke-width=\"1.3\" stroke-linecap=\"round\"/>"],
+ syarah:["#0d9488","#115e59","<path d=\"M4 5.5A1.5 1.5 0 0 1 5.5 4H18v14.5H5.5A1.5 1.5 0 0 0 4 20z\" fill=\"#fff\" fill-opacity=\".94\"/><path d=\"M4 20a1.5 1.5 0 0 0 1.5 1.5H18v-3\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.5\"/><path d=\"M7.5 8h7M7.5 11h7M7.5 14h4.5\" stroke=\"#115e59\" stroke-width=\"1.35\" stroke-linecap=\"round\"/><circle cx=\"18.2\" cy=\"6.2\" r=\"3.4\" fill=\"#fde68a\" stroke=\"#fff\" stroke-width=\"1\"/><path d=\"M18.2 4.6v3.2M16.6 6.2h3.2\" stroke=\"#115e59\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>"],
  shamail:["#f472b6","#be185d","<path d=\"M12 21v-7\" stroke=\"#bbf7d0\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><path d=\"M12 17c-2.6-.1-4.3-1.4-4.6-3.6 2.4-.1 4.1 1.1 4.6 3.6zM12 18.5c2.6-.1 4.3-1.4 4.6-3.6-2.4-.1-4.1 1.1-4.6 3.6z\" fill=\"#bbf7d0\"/><path d=\"M12 3.5c1.6 1.2 2.6 2 3.6 1.7.6 2.3-.1 4.6-1.6 6.1-.9.9-1.8 1.4-2 2.7-.2-1.3-1.1-1.8-2-2.7-1.5-1.5-2.2-3.8-1.6-6.1 1 .3 2-.5 3.6-1.7z\" fill=\"#fff\"/><path d=\"M12 5.8c.9.8 1.4 2 1.2 3.4-.4 1.3-1 1.7-1.2 2.6-.2-.9-.8-1.3-1.2-2.6-.2-1.4.3-2.6 1.2-3.4z\" fill=\"#f9a8d4\"/>"],
  sirah:["#eab308","#a16207","<path d=\"M5 20.5c3.5 0 4-3.2 7-3.2s3.5-3.4 7-3.4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-dasharray=\"2.2 2.2\" stroke-linecap=\"round\"/><circle cx=\"5\" cy=\"20.5\" r=\"1.7\" fill=\"#fff\"/><path d=\"M17.5 13.9V3.5\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M17.5 4h-6l1.6 2.3-1.6 2.3h6z\" fill=\"#fff\"/><path d=\"M5.5 11.5a3.2 3.2 0 1 1 2.6-5.1 2.6 2.6 0 1 0 0 3.8 3.2 3.2 0 0 1-2.6 1.3z\" fill=\"#fef3c7\"/>"],
  solat:["#2dd4bf","#0f766e","<path d=\"M5.5 21.5V9.5a6.5 6.5 0 0 1 13 0v12z\" fill=\"#fff\" fill-opacity=\".92\"/><path d=\"M8.5 21.5v-10a3.5 3.5 0 0 1 7 0v10\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"1.4\"/><path d=\"M12 4.6v-2\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M4 21.5h16\" stroke=\"#fde68a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M12 13.5l.6 1.2 1.3.2-1 .9.3 1.3-1.2-.7-1.2.7.3-1.3-1-.9 1.3-.2z\" fill=\"#0f766e\"/>"],
@@ -4224,6 +4433,7 @@ function renderHome(){ const el=document.getElementById('home'); const g=pageSta
     <button class="tile" data-t="bm">${hic('bm')}<b>Bookmarks</b><small>Saved ayat, My Ruku' and My Blocks</small></button>
     <button class="tile" data-t="dua">${hic('dua')}<b>Du'a &amp; Zikir</b><small>Doa &amp; zikir from Hisnul Muslim (Fortress of the Muslim)</small></button>
     <button class="tile" data-t="kutub">${hic('kutub')}<b>Hadith</b><small>The Six Books (Kutub as-Sittah) and al-Muwatta', with gradings</small></button>
+    <button class="tile" data-t="syarah">${hic('syarah')}<b>Syarah</b><small>Hadith commentary in BM, BI &amp; English · offline</small></button>
     <button class="tile" data-t="shamail">${hic('shamail')}<b>Shama'il</b><small>The Prophet's ﷺ appearance and character, by at-Tirmidhi</small></button>
     <button class="tile" data-t="sirah">${hic('sirah')}<b>Seerah</b><small>Sirah: the Prophet's ﷺ life, with Qur'an and hadith references</small></button>
     <button class="tile" data-t="solat">${hic('solat')}<b>Prophet's ﷺ Prayer</b><small>Sifat Solat: step by step, with hadith and where scholars differ</small></button>
@@ -4249,6 +4459,7 @@ function renderHome(){ const el=document.getElementById('home'); const g=pageSta
     else if(t==='tq'){ hideHome(); renderReader(); startTq(st.sel??pageStart[st.page]); }
     else if(t==='bm'){ bmSheet(null); }   // over Home: the Qur'an opens only when a bookmark is chosen (Azli, 20 Oct 2026)
     else if(t==='kutub'){ ktPanel(); }
+    else if(t==='syarah'){ syarahPanel(); }
     else if(t==='notes'){ notesPanel(); }
     else if(t==='sirah'){ sirahPanel(); }
     else if(t==='shamail'){ ktPanel().then(()=>{ if(ktBooks?.some(k=>k.id==='shamail')) ktBook('shamail'); }); }
@@ -5127,9 +5338,9 @@ async function sirahEvent(id){ const D=sirahD; const i=D.events.findIndex(e=>e.i
   (e.h||[]).forEach(async([bk,n,sn],k)=>{ try{ const j=await ktGet(`${bk}/${sn}.json`); const hd=j.h.find(x=>x[0]===n); const el=b.querySelector(`.sr-gr[data-g="${k}"]`); if(!el||!hd) return;
     const gr=hd[5]||[]; el.innerHTML=gr.length?gr.map(([w,v])=>`<span class="kt-g ${ktGradeCls(v)}"><small>${esc(KT_GR[w]||w)}${grWaf(w)}</small> <b${w==='tir'?' dir="rtl" lang="ar" style="font-family:var(--ar);font-weight:400"':''}>${esc(w==='tir'?v:ktGradeTxt(v))}</b></span>`).join(''):(bk==='bukhari'||bk==='muslim')?`<span class="kt-g g-s"><b>Sahih</b></span>`:''; }catch(_){} }); }
 /* Doa & zikir, Sifat Solat and Solat Jumaat bookmarks in the same window (Azli, 20 Oct 2026). */
-function bmExtra(){ return [{tab:'d',label:'Doa',get:duaBmAll,key:'duaBm',np:'d'},{tab:'p',label:'Sifat Solat',get:()=>store.get('solatBm',{}),key:'solatBm',np:'p'},{tab:'j',label:'Jumaat',get:()=>store.get('jumBm',{}),key:'jumBm',np:'j'}]; }
+function bmExtra(){ return [{tab:'y',label:'Syarah',get:syBmAll,key:'syBm',np:'y'},{tab:'d',label:'Doa',get:duaBmAll,key:'duaBm',np:'d'},{tab:'p',label:'Sifat Solat',get:()=>store.get('solatBm',{}),key:'solatBm',np:'p'},{tab:'j',label:'Jumaat',get:()=>store.get('jumBm',{}),key:'jumBm',np:'j'}]; }
 async function bmSheetX(x,tabs){ const ms=sL()==='ms'; if(x.tab==='d'){ try{ await hisnLoad(); }catch(e){} }
-  if(x.tab!=='d'){ try{ await solatLoad(x.tab==='p'?'solat':'jumuah'); }catch(e){} }
+  if(x.tab==='p'||x.tab==='j'){ try{ await solatLoad(x.tab==='p'?'solat':'jumuah'); }catch(e){} }
   const m=x.get(), ids=Object.keys(m).sort((a,b)=>(m[b].t||0)-(m[a].t||0));
   openSheet(ms?'Penanda':'Bookmarks', tabs+(ids.length?`<ul class="list bml">${ids.map(id=>`<li><button class="go" data-x="${esc(id)}"><span class="dot" style="--c:var(--bm${m[id].c||'1'})"></span><span class="t"><b>${esc(noteTitle(x.np+':'+id))}</b><small>${m[id].t?new Date(m[id].t).toLocaleDateString():''}${noteGet(x.np+':'+id)?' · note':''}</small></span><span class="a"></span></button><button class="x" data-delx="${esc(id)}" aria-label="Remove">${ic('trash')}</button></li>`).join('')}</ul>`
    :`<p class="empty">${ms?'Belum ada penanda di sini.':'No bookmarks here yet.'}</p>`));
