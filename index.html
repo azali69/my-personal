@@ -1490,7 +1490,7 @@ function syncSheet(){ const X=window.AndroidExtra, name=X?.syncName?.()||'', at=
   sheetB.querySelector('#syOff')?.addEventListener('click',()=>{ X.syncOff(); toast('Syncing stopped on this device'); syncSheet(); }); }
 const st = {
   page: store.get('page', 1), tr: store.get('tr', false), lang: store.get('lang','ms'),
-  bg: store.get('bg','auto'), sname: store.get('sname','lat'), size: store.get('tsize', 0)||28, flow: store.get('flow', store.get('tsize',0)>0), scroll: store.get('pscroll', false), mushaf: store.get('mushaf','v4'), blocks: store.get('blocks','off'),
+  bg: store.get('bg','auto'), sname: store.get('sname','lat'), size: store.get('tsize', 0)||28, flow: store.get('flow', store.get('tsize',0)>0), scroll: store.get('pscroll', false), mushaf: store.get('mushaf','v4'), blocks: store.get('blocks','sruku'),
   fn: store.get('fn', false), tl: store.get('tl', 'off')==='off'?'off':'simple', mine: new Set(store.get('mine', [])), sel: null, bm: store.get('bm', {})
 };
 function save(){ ['page','tr','lang','bg','blocks','fn','mushaf','sname','tl'].forEach(k=>store.set(k, st[k])); store.set('tsize', st.size); store.set('flow', st.flow); store.set('pscroll', st.scroll); store.set('mine',[...st.mine]); }
@@ -1536,7 +1536,7 @@ if(!st.myb){ // convert block starts from the earlier version
     starts.forEach((g,i)=>{ const e=i+1<starts.length?starts[i+1]-1:s1; if(e>=g) st.myb.push({s:P_(g,0),e:P_(e,wcount(e)-1),t:Date.now()}); }); }
   window.__syncApplying=true; try{ store.set('myb',st.myb); } finally{ window.__syncApplying=false; } }   /* not stamped as an edit, so blocks from the other device are not overwritten */
 st.myr=store.get('myr',[]);
-if(!store.get('blk2',false)){ if(st.blocks==='ruku') st.blocks='off'; store.set('blk2',true); store.set('blocks',st.blocks); }  // original ruku' starts switched off
+if(!store.get('blk2',false)){ if(st.blocks==='ruku'){ st.blocks='off'; store.set('blocks','off'); } store.set('blk2',true); }  // legacy migration: original ruku' switched off; new installs default to Short ruku'
 const SETK={mine:'myb',myruku:'myr'};
 function curSet(){ const k=SETK[st.blocks]; return k?st[k]:null; }
 function saveSet(k){ st[k].sort((a,b)=>a.s-b.s); store.set(k,st[k]); }
