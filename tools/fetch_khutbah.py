@@ -5,7 +5,11 @@ Run by .github/workflows/khutbah.yml on Thursday evening and Friday morning (Sin
 import json, re, sys, os, html, datetime, urllib.request
 BASE = 'https://www.muis.gov.sg'
 LIST = BASE + '/resources/khutbah-and-religious-advice/khutbah/'
-UA = {'User-Agent': 'Mozilla/5.0 (My Personal Quran; github.com/azali69/my-personal)'}
+UA = {
+    'User-Agent': 'Mozilla/5.0 (My Personal Quran; github.com/azali69/my-personal)',
+    'Cache-Control': 'no-cache',
+    'Pragma': 'no-cache',
+}
 def get(u):
     with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40) as r:
         return r.read().decode('utf-8', 'replace')
@@ -42,7 +46,7 @@ def main():
     try: old = json.load(open(out))
     except Exception: pass
     if old and old.get('items') == items[:9]: print('unchanged'); return
-    json.dump(dict(updated=datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z', items=items[:9]), open(out, 'w'), ensure_ascii=False, indent=1)
+    json.dump(dict(updated=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat(timespec='seconds') + 'Z', items=items[:9]), open(out, 'w'), ensure_ascii=False, indent=1)
     print(json.dumps(items[:9], ensure_ascii=False, indent=1))
     print('::notice::%d khutbah; newest: %s (%s) pdf=%s' % (len(items), items[0]['title'], items[0]['date'], bool(items[0]['pdf'])))
 try: main()
