@@ -595,7 +595,7 @@ body.immersive .navret{display:none}
 a.tile{text-decoration:none;color:inherit}
 .hl-list li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--gold) 20%,transparent)}.hl-list .t{flex:1;display:flex;flex-direction:column;gap:2px}.hl-list small{opacity:.85}
 .sr-ulama{margin-top:14px}.sr-ulama ul{margin:6px 0;padding-inline-start:18px;line-height:1.5}.sr-ulama li{margin:4px 0}
-.kt-ext{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}.kt-xl{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:none;color:var(--gold-hi)}
+.kt-ext{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}.kt-xl{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:none;color:var(--gold-hi);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
 .sl-cp{margin:8px 0;line-height:1.5;font-size:14.5px}.sl-ref{color:var(--h-mute,#888);font-size:12.5px}.sl-src{display:inline-block;font-size:12.5px;color:var(--gold-hi);margin-top:2px}.sl-cp b{color:var(--gold-hi)}
 .sl-p b{color:var(--c);filter:brightness(1.35);font-size:13px}
 .ck-v{font-weight:700;padding:8px 12px;border-radius:10px;margin:6px 0;border:1px solid}
@@ -739,7 +739,7 @@ a.tile{text-decoration:none;color:inherit}
 <header class="top"><div class="top-in">
   <button class="ib" id="btnHome" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z"/></svg></button>
   <button class="ib" id="btnNav" aria-label="Surahs and pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.121</small></button>
+  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.122</small></button>
   <button class="ib" id="btnBlk" aria-label="Waqaf and ibtida' colours" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="5" rx="1.5" fill="currentColor" fill-opacity=".25"/><rect x="4" y="14" width="16" height="5" rx="1.5"/></svg></button>
   <button class="ib" id="btnBm" aria-label="Bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button>
   <button class="ib" id="btnSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -2243,11 +2243,13 @@ async function hdGet(name){ if(hdMem.has(name)) return hdMem.get(name);
   const j=await dlGet('hadith',name,{fresh:name==='index.json',revalidate:true,nullOn404:true}); if(j!==null) hdMem.set(name,j); return j; }
 function hdItem(h,lang){ const book=h.c==='bukhari'?'Sahih al-Bukhari':'Sahih Muslim';
   const tr = lang==='id' ? (h.id||'') : h.en; const trNote = lang==='id' && !h.id ? '<p class="note">No Indonesian translation in the source for this narration; English shown.</p>' : '';
+  const firstRef = String(h.ref||'').replace(/[^\d].*/,'');
+  const syLbl = h.c==='bukhari' ? 'Fath al-Bari (Syamilah) ›' : 'Syarah an-Nawawi (Syamilah) ›';
   return `<div class="hd-item">
    <div class="hd-ref"><b>${book} ${esc(h.ref)}</b> <span class="note">${esc(h.inbook||'')}</span> <span class="hd-g">${esc(h.grade)}</span></div>
    <details><summary>Arabic text</summary><div class="hd-ar" dir="rtl" lang="ar">${esc(h.ar)}</div></details>
    ${trNote}<div class="hd-tr" dir="auto">${esc(tr||h.en)}</div>
-   <a class="note" href="${esc(h.url)}" target="_blank" rel="noopener">Open on Sunnah.com</a></div>`; }
+   <div class="kt-ext" style="margin-top:6px"><a class="kt-xl" href="${esc(h.url)}" target="_blank" rel="noopener">Sunnah.com ›</a>${firstRef?`<button class="kt-xl" data-hdsh="${h.c}:${firstRef}:book">Maktabah Syamilah ›</button><button class="kt-xl" data-hdsh="${h.c}:${firstRef}:syarah">${syLbl}</button>`:''}</div></div>`; }
 function hdGroups(items,lang){ let h='', last=null;
   for(const it of items){ const key=it.c+'|'+it.bab_ar+'|'+it.bab_en;
     if(key!==last){ if(it.c==='bukhari') h+=`<div class="hd-bab"><div dir="rtl" lang="ar" class="hd-bab-ar">${esc(it.bab_ar||'باب')}</div>${it.bab_en?`<div class="note">${esc(it.bab_en)}</div>`:''}${it.how==='untitled'?'<div class="note">An untitled chapter; al-Bukhari places it under the chapter before it.</div>':''}${it.range&&it.range[1]>it.range[0]?`<div class="note">Chapter on ayat ${it.range[0]}–${it.range[1]}</div>`:''}</div>`;
@@ -2265,14 +2267,19 @@ function hadithSheet(g){ let lang=store.get('hdLang', st.lang==='en'?'en':'id');
     sheetB.querySelector('#hdP').onclick=()=>{ if(g>0){ g--; draw(); } };
     sheetB.querySelector('#hdN').onclick=()=>{ if(g<N-1){ g++; draw(); } };
     let d; try{ d=await hdGet(p3(s)+'.json'); }catch(e){ const b=document.getElementById('hdBox'); if(b) b.innerHTML='<p class="note">Could not load. The hadith need the internet the first time; after that this surah is saved on the phone.</p>'; return; }
+    const more=((HLD&&HLD.a)||{})[g]||[];
+    if(more.some(([bk])=>bk==='muslim') && !KT_STD){ try{ const sd=await ktGet('muslim/std.json'); KT_STD=(sd&&sd.n)||null; }catch(e){} }
     const box=document.getElementById('hdBox'); if(!box||!sheetB.contains(box)) return;
     const items=(d&&d.ayat&&d.ayat[String(x[1])])||[], surah=(d&&d.surah)||[];
-    const more=((HLD&&HLD.a)||{})[g]||[];
+    if(items.length||surah.length){ shPreload('bukhari'); shPreload('muslim'); }
     box.innerHTML = (items.length? hdGroups(items,lang) : `<p class="note">No hadith in Kitab at-Tafsir of al-Bukhari or Muslim is linked to this ayah.${more.length?'':' That does not mean there is no hadith about it: other chapters of the hadith books, and the tafsir, may have some.'}</p>`)
-      + (more.length? `<div class="label" style="margin-top:12px">In the eight hadith books in this app (${more.length})</div><p class="note" style="margin-top:0">Hadith whose Arabic quotes this ayah word for word, or whose English names it (e.g. "2.255"). Tap one to read it with its grading.</p><div class="sr-links">${more.map(([bk,n,sn,k])=>`<button class="sr-link" data-hl="${bk}:${n}:${sn}"><b>${esc(KT_SHORT[bk]||bk)} ${n}</b><small>${k==='q'?'Quotes the ayah':'Names the ayah'}</small></button>`).join('')}</div>` : '')
+      + (more.length? `<div class="label" style="margin-top:12px">In the nine hadith books in this app (${more.length})</div><p class="note" style="margin-top:0">Hadith whose Arabic quotes this ayah word for word, or whose English names it (e.g. "2.255"). Tap one to read it with its grading.</p><div class="sr-links">${more.map(([bk,n,sn,k])=>`<button class="sr-link" data-hl="${bk}:${n}:${sn}"><b>${esc(KT_SHORT[bk]||bk)} ${esc(ktN(bk,n))}</b><small>${k==='q'?'Quotes the ayah':'Names the ayah'}</small></button>`).join('')}</div>` : '')
       + (surah.length? `<details style="margin-top:12px"${items.length?'':' open'}><summary>On the whole surah (${surah.length})</summary>${hdGroups(surah,lang)}</details>` : ''); };
   draw();
-  if(!window.__hlBound){ window.__hlBound=1; sheetB.addEventListener('click',e=>{ const x=e.target.closest('[data-hl]'); if(!x) return; e.stopPropagation(); const [bk,n,sn]=x.dataset.hl.split(':');
+  if(!window.__hlBound){ window.__hlBound=1; sheetB.addEventListener('click',e=>{
+    const shBtn=e.target.closest('[data-hdsh]');
+    if(shBtn){ e.stopPropagation(); const [bid,num,kind]=shBtn.dataset.hdsh.split(':'); shOpenStd(bid,num,kind); return; }
+    const x=e.target.closest('[data-hl]'); if(!x) return; e.stopPropagation(); const [bk,n,sn]=x.dataset.hl.split(':');
     window.__relRet=null; closeSheet(); sirahBooks().then(()=>ktRelSheet(bk,+n,null,null,null,+sn)); }); } }
 /* ============================ HADITH: KUTUB AS-SITTAH ============================
    The six books and the Muwatta in Arabic (with harakat), English and Indonesian, from fawazahmed0/hadith-api (public domain), split by kitab
@@ -2888,6 +2895,17 @@ function shOpen(bid,num,kind,words){
   }
   if(!words){ toast('No Arabic text for this hadith'); return; }
   putClipboard(words); shamelaHelp(words,()=>extOpenUrl('https://shamela.ws/search'));
+}
+function shOpenStd(bid,stdNum,kind){
+  const k=String(stdNum||'').replace(/[^\d].*/,'');
+  if(!bid||!k){ extOpenUrl('https://shamela.ws/search'); return; }
+  const tryOpen=m=>{ const bookId=kind==='syarah'?m.f:m.b, pg=(kind==='syarah'?m.fp:m.p)?.[k]; return (bookId&&pg)?`https://shamela.ws/book/${bookId}/${pg}`:''; };
+  const mem=ktMem.get('shamela/'+bid+'.json');
+  if(mem){ const u=tryOpen(mem); if(u){ extOpenUrl(u); return; } }
+  (async()=>{
+    try{ const m=await ktGet('shamela/'+bid+'.json'); const u=tryOpen(m); if(u){ extOpenUrl(u); return; } }catch(e){}
+    extOpenUrl('https://shamela.ws/search');
+  })();
 }
 function ktExt(k,h,w){ const cut=h[7]||{}, ar=(h[2]||'').slice(cut.a||0).replace(/[\u064B-\u0652\u0670]/g,'');
   const words=ar.replace(/[^\u0621-\u064A\s]/g,' ').split(/\s+/).filter(Boolean).slice(0,9).join(' ');   // letters only: punctuation and quotes would spoil the search
@@ -4480,7 +4498,7 @@ function histSheet(){
 async function sha(s){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function aboutSheet(){
   openSheet('Sources & verification', `
-  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.121.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
+  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.122.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
   <div class="card" style="padding:10px 12px;margin:8px 0"><b>${sL()==='ms'?'Penafian':'Disclaimer'}</b><p class="note" style="margin:4px 0 0">${sL()==='ms'?'Untuk kegunaan peribadi sahaja: percuma, tidak dijual dan tidak boleh digunakan secara komersial. Kandungan milik penerbit masing-masing (disenaraikan di bawah) dan dipaparkan tanpa diubah. Sirah, Sifat Solat dan Solat Jumaat ditulis untuk aplikasi ini daripada sumber yang dinamakan. Ini alat bantu belajar, bukan fatwa: rujuk ulama yang berkelayakan untuk hukum.':'For personal use only: free, not for sale, and not to be used commercially. The contents belong to their publishers (listed below) and are shown unchanged. The Sirah, Sifat Solat and Solat Jumaat are written for this app from the sources named in them. This is a study aid, not a fatwa: ask a qualified scholar for rulings.'}</p></div>
   <p id="integ" class="note">Checking the text in this copy of the app…</p>
   <ul class="src">

@@ -40,6 +40,7 @@ out = {}
 for g, L in links.items():
     L.sort(key=lambda x: (order[x[0]], x[1])); out[str(g)] = L[:40]
 # ayat that also have hadith from the books' own tafsir chapters (hadith/NNN.json), for the mark in the reader
+muslim_std = json.load(open(os.path.join(R, 'kutub', 'muslim', 'std.json'))).get('n') or {}
 tl = []
 for su in range(1, 115):
     try: d = json.load(open(os.path.join(R, 'hadith', f'{su:03d}.json')))
@@ -47,10 +48,20 @@ for su in range(1, 115):
     for a, L in (d.get('ayat') or {}).items():
         g = gof.get((su, int(a)))
         if g is not None and L: tl.append(g)
-            # al-Bukhari's tafsir links use the same numbers as this app: do not list those twice
+        # Do not list Kitab at-Tafsir narrations (Bukhari or Muslim) twice under the same ayah
+        if g is None or str(g) not in out: continue
+        bk_refs = set(); ms_refs = set()
         for x in (L or []):
-            if x.get('c') == 'bukhari' and g is not None and str(g) in out:
-                out[str(g)] = [y for y in out[str(g)] if not (y[0] == 'bukhari' and str(y[1]) == str(x.get('ref')))]
+            if x.get('c') == 'bukhari':
+                bk_refs.update(re.findall(r'\d+', str(x.get('ref') or '')))
+            elif x.get('c') == 'muslim':
+                ms_refs.add(str(x.get('ref') or '').strip())
+        if bk_refs or ms_refs:
+            out[str(g)] = [
+                y for y in out[str(g)]
+                if not (y[0] == 'bukhari' and str(y[1]) in bk_refs)
+                and not (y[0] == 'muslim' and muslim_std.get(str(y[1])) in ms_refs)
+            ]
 out = {k: v for k, v in out.items() if v}
-json.dump(dict(v=1, t=sorted(set(tl)), a=out), open(os.path.join(R, 'quran', 'hadlinks.json'), 'w'), separators=(',', ':'))
+json.dump(dict(v=2, t=sorted(set(tl)), a=out), open(os.path.join(R, 'quran', 'hadlinks.json'), 'w'), separators=(',', ':'))
 print(len(out), 'ayat linked;', sum(len(v) for v in out.values()), 'links')
