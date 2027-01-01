@@ -1670,8 +1670,8 @@ function hadithSheet(g){ let lang=store.get('hdLang', st.lang==='en'?'en':'id');
    which are 95-97% identical to al-Albani's rulings (his rulings as printed in those editions), so they are not independent. */
 const ktMem=new Map();
 async function ktGet(path){ if(ktMem.has(path)) return ktMem.get(path);
-  // a kept kitab or syarah file is re-downloaded when its version in books2.json changes (corrected or improved data)
-  const pm=/^(\w+)\/([\w-]+)\.json$/.exec(path), sv=(pm&&ktBooks ? (pm[1]==='he'? ktHeV[pm[2]] : ktBooks.find(x=>x.id===pm[1])?.sections.find(x=>x.n===+pm[2])?.v) : '')||'';
+  // a kept kitab, syarah, or shamela map file is re-downloaded when its version in books2.json changes
+  const pm=/^(\w+)\/([\w-]+)\.json$/.exec(path), sv=(pm&&ktBooks ? (pm[1]==='he'? ktHeV[pm[2]] : pm[1]==='shamela'? ktShV[pm[2]] : ktBooks.find(x=>x.id===pm[1])?.sections.find(x=>x.n===+pm[2])?.v) : '')||'';
   // the book lists, Sirah, Sifat Solat, Jumaat, the khutbah and the Kamus are small or change: fetched fresh when online
   const j=await dlGet('kutub',path,{v:sv,wide:true,fresh:/^(books2?\.json$|\.\.\/)/.test(path)}); ktMem.set(path,j); return j; }
 const KT_GR={tir:'at-Tirmidhi',alb:'al-Albani',arn:"Shu'ayb al-Arna'ut",zub:"Zubair 'Ali Za'i",hil:'Salim al-Hilali'};
@@ -1709,7 +1709,8 @@ function ktGradeCls(s){ s=String(s).toLowerCase();
   if(/sahih|صحيح/.test(s)) return 'ok';
   if(/hasan|حسن/.test(s)) return 'hasan';
   return ''; }
-let ktBooks=null, ktHeV={};
+let ktBooks=null, ktHeV={}, ktShV={};
+function ktApplyBooks(bj){ if(bj&&bj.books){ ktBooks=bj.books; ktHeV=bj.he||{}; ktShV=bj.shamela||{}; } }
 const ktSecName=(s,plain)=>{ const v=(s.n?s.n+'. ':'')+s.en; return plain? v : esc(v); };
 /* What to show, ticked like boxes: any of Arabic, Bahasa Indonesia, English (at least one). */
 const KT_SHOW=[['ar','AR','Arabic'],['id','BI','Bahasa Indonesia'],['en','ENG','English'],['sn','SANAD','Chain of narrators (sanad)']];
@@ -1721,9 +1722,9 @@ function ktBindShow(root,onChange){ const g=root.querySelector('.kt-show'); if(!
     document.querySelectorAll('.kt-show [data-show]').forEach(x=>{ const on=s.has(x.dataset.show); x.setAttribute('aria-pressed',on); x.querySelector('.kt-box').textContent=on?'✓':''; });
     onChange&&onChange(); }; }
 async function ktPanel(){ const b=openPanel('kt','Hadith',`<p class="note">Loading…</p>`);
-  try{ const bj=await ktGet('books2.json'); ktBooks=bj.books; ktHeV=bj.he||{}; }catch(e){ b.innerHTML='<p class="note">The hadith books need the internet the first time; after that each kitab you open is kept on the phone.</p>'; return; }
+  try{ const bj=await ktGet('books2.json'); ktApplyBooks(bj); }catch(e){ b.innerHTML='<p class="note">The hadith books need the internet the first time; after that each kitab you open is kept on the phone.</p>'; return; }
   b.innerHTML=`<div class="kt-ttl" style="font-family:var(--ar);font-size:26px;text-align:center;color:var(--gold-hi);margin:2px 0 8px">الكتب الستة والموطأ والمسند والشمائل</div>
-   <form id="ktAllF" class="row2" style="gap:8px;margin:0 0 8px"><input class="field" id="ktAllQ" type="search" placeholder="Search words, or e.g. Bukhari 10" aria-label="Search all the hadith books (Arabic, English, Indonesian)" style="flex:1 1 auto;min-width:0"><button class="pill primary" type="submit" style="flex:0 0 auto">Search</button></form>
+   <form id="ktAllF" class="row2" style="gap:8px;margin:0 0 8px"><input class="field" id="ktAllQ" type="search" placeholder="Search words, or ref e.g. Bukhari no. 1200" aria-label="Search all the hadith books (Arabic, English, Indonesian, or reference number)" style="flex:1 1 auto;min-width:0"><button class="pill primary" type="submit" style="flex:0 0 auto">Search</button></form>
    ${ktShowHtml()}
    <div id="ktTop"></div>
    <div style="margin-top:12px">${ktBooks.map(k=>`<button class="tile wide" data-b="${k.id}" style="width:100%;text-align:left;margin-bottom:8px;min-height:0;padding:12px 14px"><span style="flex:1"><b>${esc(k.en)}</b><br><small>${k.count.toLocaleString()} hadith · ${k.sections.length} kitab</small>${ULAMA_D[k.id]?`<br><small class="wf">${esc(wafTxt(k.id))}</small>`:''}<small></span><span class="ar" style="font-size:22px">${esc(k.ar)}</span></button>`).join('')}</div>
@@ -1841,6 +1842,20 @@ function hePickLang(e,pref){
   const show=ktShow();
   return ['ms','id','en'].find(L=>show.has(L)&&av.includes(L)) || av[0];
 }
+function heMatnWords(e){
+  const arObj=e?.ar||{}, raw=(arObj.v||arObj.hadeeth||'').replace(/[\u064B-\u0652\u0670]/g,'');
+  return raw.replace(/[^\u0621-\u064A\s]/g,' ').split(/\s+/).filter(Boolean).slice(0,9).join(' ');
+}
+function heExtClick(btn,e){
+  const [w,bk,nn]=btn.dataset.syext.split(':'), words=heMatnWords(e);
+  if(w==='dr'){ if(!words){ toast('No Arabic text for this hadith'); return; } extOpenUrl('https://dorar.net/hadith/search?q='+encodeURIComponent(words)); return; }
+  shOpen(bk||'', nn?+nn:0, w==='shf'?'syarah':'book', words);
+}
+function hePreloadShamela(e){
+  const arObj=e?.ar||{}, bks=Array.isArray(e?.bk)&&e.bk.length?e.bk:(Array.isArray(arObj.vs)?[arObj.vs]:[]);
+  const seen=new Set();
+  for(const [bk] of bks){ if(bk && !seen.has(bk)){ seen.add(bk); shPreload(bk); } }
+}
 function heRenderOne(i,e,L,opts={}){
   const x=e[L], t=HE_L[L][2], av=Object.keys(HE_L).filter(z=>e[z]);
   const para=v=>String(v||'').split(/\n+/).filter(Boolean).map(p=>`<p dir="auto">${esc(p)}</p>`).join('');
@@ -1848,6 +1863,13 @@ function heRenderOne(i,e,L,opts={}){
   const arHadith=arObj.v||arObj.hadeeth||'';
   const arSrc=(arObj.v&&Array.isArray(arObj.vs))? `${KT_SHORT[arObj.vs[0]]||arObj.vs[0]} ${ktN(arObj.vs[0],arObj.vs[1])}` : '';
   const bks=(opts.showBooks && Array.isArray(e.bk) && e.bk.length)? e.bk : [];
+  const shBks=Array.isArray(e.bk)&&e.bk.length ? e.bk : (Array.isArray(arObj.vs)?[arObj.vs]:[]);
+  const bkB=shBks.find(z=>z[0]==='bukhari'), bkM=shBks.find(z=>z[0]==='muslim'), bk0=bkB||bkM||shBks[0]||null;
+  const shBtns=
+    (bk0?`<button class="kt-xl" data-syext="sh:${esc(bk0[0])}:${bk0[1]}">Maktabah Syamilah (${esc(KT_SHORT[bk0[0]]||bk0[0])} ${ktN(bk0[0],bk0[1])}) ›</button>`:`<button class="kt-xl" data-syext="sh::0">Maktabah Syamilah ›</button>`)
+    +(bkB?`<button class="kt-xl" data-syext="shf:bukhari:${bkB[1]}">Fath al-Bari (Syamilah) ›</button>`:'')
+    +(bkM?`<button class="kt-xl" data-syext="shf:muslim:${bkM[1]}">Syarah an-Nawawi (Syamilah) ›</button>`:'')
+    +`<button class="kt-xl" data-syext="dr::0">Dorar.net ›</button>`;
   return `<div class="seg he-lang" data-i="${i}">${av.map(z=>`<button data-l="${z}" aria-pressed="${z===L}" title="${HE_L[z][1]}">${HE_L[z][0]}</button>`).join('')}</div>
    ${x.title?`<h3 class="he-t" dir="auto">${esc(x.title)}</h3>`:''}
    <div class="kt-gs"><span class="kt-g ${ktGradeCls(e.ar?.grade||x.grade||'')}"><small>HadeethEnc</small> <b>${esc(x.grade||'')}</b></span>${x.attribution?`<span class="kt-g"><b>${esc(x.attribution)}</b></span>`:''}</div>
@@ -1858,14 +1880,17 @@ function heRenderOne(i,e,L,opts={}){
    ${x.words_meanings?.length?`<div class="label">${t.wm}</div><dl class="he-wm" dir="auto">${x.words_meanings.map(w=>`<dt>${esc(w.word||'')}</dt><dd>${esc(w.meaning||'')}</dd>`).join('')}</dl>`:''}
    ${x.reference?`<div class="label">${t.rf}</div>${para(x.reference)}`:''}
    ${bks.length?`<div class="label">${sL()==='ms'?'Buka dalam Kitab Hadis':'Open in Hadith Collection'}</div><div class="sy-pills">${bks.map(([bk,num])=>`<button class="pill" data-sybk="${esc(bk)}:${num}">${ic('book')}${esc(KT_SHORT[bk]||bk)} ${ktN(bk,num)} ›</button>`).join('')}</div>`:''}
+   <div class="kt-ext" style="margin-top:10px">${shBtns}</div>
    <p class="note" style="margin-top:14px">${t.src}: HadeethEnc.com, Encyclopedia of Translated Prophetic Hadiths, shown unchanged. <a href="https://hadeethenc.com/${L}/browse/hadith/${i}" target="_blank" rel="noopener">hadeethenc.com/${L}/browse/hadith/${i}</a></p>`;
 }
 async function heOpen(k,h){ const ids=h[8]||[]; const b=openPanel('ktE','Syarah · '+k.en+' '+h[0],'<p class="note">Loading…</p>');
   let es=[]; try{ for(const i of ids){ const f=await syGetShard(i%32); if(f[i]&&hePickLang(f[i])) es.push([i,f[i]]); } }catch(e){ b.innerHTML='<p class="note">The explanation needs the internet the first time; after that it is kept on the phone.</p>'; return; }
   if(!es.length){ b.innerHTML='<p class="note">No BM, BI or English commentary found for this hadith.</p>'; return; }
+  es.forEach(([,e])=>hePreloadShamela(e));
   const draw=()=>{ b.innerHTML=es.map(([i,e])=>`<div class="he-one" data-i="${i}">${heRenderOne(i,e,e.__L||(e.__L=hePickLang(e)),{showBooks:false})}</div>`).join('<hr class="he-hr">')
     + `<p class="note" style="font-size:12px">The explanation is linked to this hadith by matching its text; HadeethEnc may quote a different narration of the same hadith.</p>`; };
-  draw(); b.onclick=e=>{ const x=e.target.closest('.he-lang [data-l]'); if(!x) return; const i=x.closest('.he-lang').dataset.i, en=es.find(z=>String(z[0])===i); if(!en) return;
+  draw(); b.onclick=e=>{ const sx=e.target.closest('[data-syext]'); if(sx){ const one=sx.closest('.he-one'); const en=one&&es.find(z=>String(z[0])===one.dataset.i); if(en) heExtClick(sx,en[1]); return; }
+    const x=e.target.closest('.he-lang [data-l]'); if(!x) return; const i=x.closest('.he-lang').dataset.i, en=es.find(z=>String(z[0])===i); if(!en) return;
     en[1].__L=x.dataset.l; store.set('heLang',x.dataset.l); draw(); }; }
 /* ---- Dedicated Syarah Home tile (Arabic hadith + offline BM / BI / ENG commentary) ---- */
 let syIdx=null, syOffRun=0, syBgSync=false;
@@ -1878,7 +1903,7 @@ function syItemTitle(it,L){ const [,,,,,tm,ti,te]=it; if(L==='ms') return tm||ti
 function syLangBadges(mask){ const out=[]; if(mask&1) out.push('BM'); if(mask&2) out.push('BI'); if(mask&4) out.push('ENG'); return out; }
 function syBgBooks(){
   if(syBgSync) return; syBgSync=true;
-  ktGet('books2.json').then(bj=>{ if(bj&&bj.books){ ktBooks=bj.books; ktHeV=bj.he||{}; } }).catch(()=>{});
+  ktGet('books2.json').then(bj=>ktApplyBooks(bj)).catch(()=>{});
 }
 async function syCacheRead(rel){
   const p='he/'+rel;
@@ -1911,14 +1936,14 @@ async function syLoadIndex(){
     // quietly revalidate index if books2.json reports a newer hash
     ktGet('books2.json').then(async bj=>{
       if(!bj||!bj.he||!bj.he.index) return;
-      ktBooks=bj.books; ktHeV=bj.he;
+      ktApplyBooks(bj);
       const c=await caches.open('mpq-tafsir');
       const hit=await c.match('https://mpq.local/kutub/he/index.json?v='+bj.he.index);
       if(!hit){ ktMem.delete('he/index.json'); const fresh=await ktGet('he/index.json'); if(fresh&&fresh.items) syIdx=fresh; }
     }).catch(()=>{});
     return syIdx;
   }
-  if(!ktBooks){ try{ const bj=await ktGet('books2.json'); ktBooks=bj.books; ktHeV=bj.he||{}; }catch(e){} }
+  if(!ktBooks){ try{ const bj=await ktGet('books2.json'); ktApplyBooks(bj); }catch(e){} }
   syIdx=await ktGet('he/index.json');
   return syIdx;
 }
@@ -1942,7 +1967,7 @@ async function sySaveOffline(btn,msgEl,onDone){
   upd();
   try{
     const bj=await ktGet('books2.json');
-    if(bj&&bj.books){ ktBooks=bj.books; ktHeV=bj.he||{}; }
+    ktApplyBooks(bj);
   }catch(e){}
   try{ ktMem.delete('he/index.json'); syIdx=await ktGet('he/index.json'); }catch(e){ if(!syIdx) fail++; }
   for(let k=0;k<32;k+=4){
@@ -1972,7 +1997,7 @@ async function syarahPanel(){
   // Build the sticky header ONCE (never inside drawBody, so Back/redraw cannot duplicate .kt-head)
   b.innerHTML=`
    <div class="kt-ttl" style="font-family:var(--ar);font-size:26px;text-align:center;color:var(--gold-hi);margin:2px 0 8px">شرح الحديث</div>
-   <form id="sySearchF" class="row2" style="gap:8px;margin:0 0 8px"><input class="field" id="syQ" type="search" placeholder="${ms?'Cari syarah (BM, BI, Inggeris atau Arab)…':'Search Syarah (BM, BI, English or Arabic)…'}" style="flex:1 1 auto;min-width:0"><button class="pill primary" type="submit" style="flex:0 0 auto">${ms?'Cari':'Search'}</button></form>
+   <form id="sySearchF" class="row2" style="gap:8px;margin:0 0 8px"><input class="field" id="syQ" type="search" placeholder="${ms?'Cari syarah atau no. hadis (cth. Bukhari 1200)…':'Search Syarah or ref (e.g. Bukhari no. 1200)…'}" style="flex:1 1 auto;min-width:0"><button class="pill primary" type="submit" style="flex:0 0 auto">${ms?'Cari':'Search'}</button></form>
    <div class="seg" id="syLangSeg" style="margin:0 0 6px">${['ms','id','en'].map(z=>`<button data-l="${z}" aria-pressed="${z===L0}" title="${HE_L[z][1]}">${HE_L[z][0]} · ${(lc[z]||0).toLocaleString()}</button>`).join('')}</div>
    <div id="syBody"></div>`;
   pinHead(b,[b.querySelector('.kt-ttl'),b.querySelector('#sySearchF'),b.querySelector('#syLangSeg')]);
@@ -2016,7 +2041,7 @@ async function syarahPanel(){
   pnl.__redraw=drawBody;
   await drawBody();
 }
-function syarahList(opts={}){
+async function syarahList(opts={}){
   if(!syIdx) return;
   const ms=sL()==='ms', L=syPrefLang();
   let curSub=opts.subId||0, curLang=opts.lang||'', curQ=(opts.q||'').trim(), limit=40, subOpen=!curSub;
@@ -2028,31 +2053,62 @@ function syarahList(opts={}){
     : (ms?'Semua Syarah':'All Syarah');
   const b=openPanel('syL',title,'');
   const pnlL=b.closest('.panel');
+  const parseRef=q=>{
+    if(!q) return null;
+    const r=ktRefParse(q);
+    if(r) return r;
+    if(opts.bookId && /^\d+[a-z]?$/i.test(q)) return {id:opts.bookId, v:q.toLowerCase()};
+    return null;
+  };
+  const ensureMuslimStd=async ref=>{
+    if(ref&&ref.id==='muslim'&&!KT_STD){ try{ const d=await ktGet('muslim/std.json'); KT_STD=(d&&d.n)||null; }catch(e){} }
+  };
+  const matchRefNums=ref=>{
+    const s=new Set(), n0=parseInt(ref.v,10);
+    if(ref.id==='muslim' && KT_STD){
+      const pure=/^\d+$/.test(ref.v);
+      for(const [k,v] of Object.entries(KT_STD)){
+        if(v===ref.v || (pure && (v===ref.v+'a' || new RegExp('^'+ref.v+'[a-z]$').test(v)))) s.add(+k);
+      }
+    }
+    if(!s.size && n0>0) s.add(n0);
+    return s;
+  };
+  await ensureMuslimStd(parseRef(curQ));
   const filterItems=()=>{
     let list=syIdx.items||[];
     if(opts.catId) list=list.filter(it=>it[1].includes(opts.catId));
     if(curSub) list=list.filter(it=>it[2].includes(curSub));
     if(opts.bookId) list=list.filter(it=>it[4].some(x=>x[0]===opts.bookId));
     if(curLang){ const bit=curLang==='ms'?1:curLang==='id'?2:4; list=list.filter(it=>(it[3]&bit)!==0); }
+    const ref=parseRef(curQ);
+    if(ref){
+      const nums=matchRefNums(ref);
+      return { list: list.filter(it=>it[4].some(([bk,num])=>bk===ref.id && nums.has(Math.floor(+num)))), ref };
+    }
     if(curQ){
       const isAr=/[\u0600-\u06FF]/.test(curQ);
       if(isAr){ const qa=normAr(curQ); list=list.filter(it=>normAr(it[9]).includes(qa)); }
       else { const ql=curQ.toLowerCase(); list=list.filter(it=>(it[5]+' '+it[6]+' '+it[7]+' '+it[8]).toLowerCase().includes(ql)); }
     }
-    return list;
+    return { list, ref:null };
   };
-  const draw=(jumpToRows=false)=>{
-    const list=filterItems(), shown=list.slice(0,limit);
+  const draw=async(jumpToRows=false)=>{
+    const ref0=parseRef(curQ);
+    if(ref0) await ensureMuslimStd(ref0);
+    const { list, ref } = filterItems(), shown=list.slice(0,limit);
     const lcur=syPrefLang();
     const curSubObj=catObj&&curSub? (catObj.subs||[]).find(s=>s.id===curSub) : null;
     const subSummary=curSubObj
       ? `${ms?'Subtopik':'Subtopic'}: ${esc(syCatTitle(curSubObj,lcur))} (${curSubObj.c})`
       : `${ms?'Pilih subtopik':'Choose subtopic'} · ${ms?'Semua':'All'} (${catObj?catObj.c:list.length})`;
+    const refLabel=ref?`${KT_SHORT[ref.id]||ref.id} ${ref.v}`:'';
     b.innerHTML=`
-     <div class="row2" style="gap:8px;margin-bottom:8px"><input class="field" id="syLQ" type="search" value="${esc(curQ)}" placeholder="${ms?'Tapis dalam senarai ini…':'Filter this list…'}" style="flex:1 1 auto;min-width:0"><button class="pill" id="syLGo">${ms?'Cari':'Filter'}</button></div>
+     <div class="row2" style="gap:8px;margin-bottom:8px"><input class="field" id="syLQ" type="search" value="${esc(curQ)}" placeholder="${ms?'Tapis atau no. hadis (cth. Bukhari 1200)…':'Filter or ref (e.g. Bukhari 1200)…'}" style="flex:1 1 auto;min-width:0"><button class="pill" id="syLGo">${ms?'Cari':'Filter'}</button></div>
      <div class="sy-pills" id="syLLang">${[['',ms?'Semua':'All'],['ms','BM'],['id','BI'],['en','ENG']].map(([v,lbl])=>`<button class="pill" data-l="${v}" aria-pressed="${curLang===v}">${lbl}</button>`).join('')}</div>
      ${catObj&&catObj.subs?.length?`<details class="sy-sub-det" id="sySubDet"${subOpen?' open':''}><summary>${subSummary}</summary><div class="sy-pills" id="syLSub" style="margin-bottom:2px"><button class="pill" data-sub="0" aria-pressed="${!curSub}">${ms?'Semua subtopik':'All subtopics'} (${catObj.c})</button>${catObj.subs.map(s=>`<button class="pill" data-sub="${s.id}" aria-pressed="${curSub===s.id}">${esc(syCatTitle(s,lcur))} (${s.c})</button>`).join('')}</div></details>`:''}
      <p class="note" id="syListCount" style="margin:6px 0 8px">${list.length.toLocaleString()} ${ms?'syarah ditemui':'Syarah entries'}${list.length>shown.length?` · ${ms?'memaparkan':'showing'} ${shown.length}`:''}</p>
+     ${ref?`<div class="row2" style="margin:0 0 10px;gap:8px;flex-wrap:wrap"><button class="pill ${list.length?'':'primary'}" id="syGoHadith">${ic('book')}${ms?`Buka ${esc(refLabel)} dalam Kitab Hadis ›`:`Open ${esc(refLabel)} in Hadith Collection ›`}</button></div>`:''}
      <div id="syRows">${shown.length?shown.map(it=>{
        const [id,,,mask,bks,,,,gr,arSnip]=it, t=syItemTitle(it,curLang||lcur), langs=syLangBadges(mask);
        return `<button class="tile wide" data-syid="${id}" style="width:100%;text-align:left;margin-bottom:8px;min-height:0;padding:11px 14px;display:block">
@@ -2060,7 +2116,7 @@ function syarahList(opts={}){
         ${arSnip?`<div class="sy-ar-snip" dir="rtl" lang="ar">${esc(arSnip)}</div>`:''}
         <div class="sy-badges">${langs.map(x=>`<span class="sy-tag">${x}</span>`).join('')}${gr?`<span class="sy-tag ${ktGradeCls(gr)}">${esc(gr)}</span>`:''}${bks.slice(0,2).map(([bk,n])=>`<span class="sy-tag">${esc(KT_SHORT[bk]||bk)} ${ktN(bk,n)}</span>`).join('')}</div>
        </button>`;
-     }).join(''):`<p class="note">${ms?'Tiada syarah yang sepadan.':'No matching Syarah found.'}</p>`}</div>
+     }).join(''):`<p class="note">${ref?(ms?`Tiada syarah HadeethEnc dipautkan kepada ${esc(refLabel)}. Ketik butang di atas untuk membukanya terus dalam Kitab Hadis.`:`No HadeethEnc Syarah is linked to ${esc(refLabel)}. Tap the button above to open it directly in the Hadith Collection.`):(ms?'Tiada syarah yang sepadan.':'No matching Syarah found.')}</p>`}</div>
      ${list.length>shown.length?`<div class="actions" style="margin:12px 0"><button id="syMore">${ms?'Papar lagi':'Show more'} (${Math.min(40,list.length-shown.length)})</button></div>`:''}`;
     b.querySelector('#syLGo').onclick=()=>{ curQ=b.querySelector('#syLQ').value.trim(); limit=40; draw(true); };
     b.querySelector('#syLQ').onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); curQ=ev.target.value.trim(); limit=40; draw(true); } };
@@ -2068,10 +2124,11 @@ function syarahList(opts={}){
     b.querySelector('#sySubDet')?.addEventListener('toggle',ev=>{ subOpen=ev.currentTarget.open; });
     b.querySelector('#syLSub')?.addEventListener('click',ev=>{ const x=ev.target.closest('[data-sub]'); if(!x) return; curSub=+x.dataset.sub; subOpen=false; limit=40; draw(true); });
     b.querySelector('#syMore')?.addEventListener('click',()=>{ limit+=40; draw(false); });
+    b.querySelector('#syGoHadith')?.addEventListener('click',()=>{ if(ref) ktGoRef(ref); });
     b.querySelector('#syRows').onclick=ev=>{ const x=ev.target.closest('[data-syid]'); if(x) syarahOpen(+x.dataset.syid, curLang||undefined); };
     if(jumpToRows){ requestAnimationFrame(()=>{ const tgt=b.querySelector('#syListCount'); if(tgt) tgt.scrollIntoView({behavior:'smooth',block:'start'}); else if(pnlL) pnlL.scrollTop=0; }); }
   };
-  draw(false);
+  await draw(false);
 }
 async function syarahOpen(id,prefLang){
   const ms=sL()==='ms';
@@ -2083,6 +2140,7 @@ async function syarahOpen(id,prefLang){
     return;
   }
   if(!entry){ b.innerHTML=`<p class="note">${ms?'Syarah tidak ditemui.':'Syarah entry not found.'}</p>`; return; }
+  hePreloadShamela(entry);
   let curL=hePickLang(entry,prefLang);
   if(!curL){ b.innerHTML=`<p class="note">${ms?'Tiada huraian BM, BI atau Inggeris bagi hadis ini.':'No BM, BI or English commentary available for this hadith.'}</p>`; return; }
   const saveLast=()=>{ const t=(entry[curL]&&entry[curL].title)||('Syarah #'+id); store.set('syLast',{id,title:t}); };
@@ -2097,6 +2155,8 @@ async function syarahOpen(id,prefLang){
   };
   draw();
   b.onclick=ev=>{
+    const sx=ev.target.closest('[data-syext]');
+    if(sx){ heExtClick(sx,entry); return; }
     const x=ev.target.closest('.he-lang [data-l]');
     if(x){ curL=x.dataset.l; store.set('heLang',curL); saveLast(); draw(); return; }
     const bk=ev.target.closest('[data-sybk]');
@@ -2166,19 +2226,61 @@ function ktCard(k,h,show,extra,sn,q){ const [n,ref,ar0,en0,idn0,gr]=h, cut=h[7]|
    ${noEn?`<p class="note" style="margin:4px 0">No English translation in the source for this hadith${show.has('id')||!idn?'.':'; Indonesian shown.'}</p>`:''}${noId?`<p class="note" style="margin:4px 0">No Indonesian translation in the source for this hadith${show.has('en')||!en?'.':'; English shown.'}</p>`:''}
    ${tr.filter(([,v])=>v).map(([l,v,d])=>`${l?`<div class="label" style="margin:8px 0 2px">${l}</div>`:''}<div class="kt-tr" dir="auto">${ktMarked(v,q,d)}</div>`).join('')}
    ${h[8]?`<button class="kt-he" data-he="${n}">${ic('book')}Syarah · HadeethEnc</button>`:''}
-   <div class="kt-ext"><button class="kt-xl" data-ext="sh:${n}">Maktabah Syamilah ›</button><button class="kt-xl" data-ext="dr:${n}">Scholars' gradings &amp; syarah · Dorar.net ›</button></div>
+   <div class="kt-ext"><button class="kt-xl" data-ext="sh:${n}">Maktabah Syamilah ›</button>${k.id==='bukhari'?`<button class="kt-xl" data-ext="shf:${n}">Fath al-Bari (Syamilah) ›</button>`:k.id==='muslim'?`<button class="kt-xl" data-ext="shf:${n}">Syarah an-Nawawi (Syamilah) ›</button>`:''}<button class="kt-xl" data-ext="dr:${n}">Scholars' gradings &amp; syarah · Dorar.net ›</button></div>
    <div class="kt-rel" data-relk="${k.id}" data-reln="${n}">${ktRelHtml(k.id,n)}</div>
    ${(()=>{ const nt=noteGet(`h:${k.id}:${n}`); return nt?`<div class="kt-note" data-note="${n}" dir="auto">${esc(nt.t)}</div>`:''; })()}
   </div>`; }
-/* More about a hadith outside the app (Azli, 17 Oct 2026). Maktabah Syamilah has no link to a single hadith or a search
-   result, so the opening words of the matn are copied and its search page opens: paste them there. Dorar.net searches
-   by the words directly and shows the scholars' gradings and the syarah. */
+/* Direct exact-page Maktabah Syamilah links (kutub/shamela/<book>.json) with graceful fallback to shamela.ws/search.
+   Dorar.net searches by the opening matn words directly and shows scholars' gradings and commentary. */
+function extOpenUrl(u){ try{ goingAway(); }catch(e){} const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+function shPreload(bid){
+  if(!bid) return;
+  if(bid==='muslim' && !KT_STD) ktGet('muslim/std.json').then(d=>{ if(d&&d.n) KT_STD=d.n; }).catch(()=>{});
+  ktGet('shamela/'+bid+'.json').catch(()=>{});
+}
+function shKey(bid,num){
+  if(bid==='muslim'){
+    const std=(KT_STD&&KT_STD[String(num)])||String(num||'');
+    const m=/^(\d+)/.exec(String(std));
+    return m?m[1]:'';
+  }
+  const n=Math.floor(+num);
+  return n>0?String(n):'';
+}
+function shUrlFromMap(m,bid,num,kind){
+  if(!m) return '';
+  const k=shKey(bid,num);
+  if(!k) return '';
+  const bookId=kind==='syarah'?m.f:m.b;
+  const pg=(kind==='syarah'?m.fp:m.p)?.[k];
+  return (bookId && pg) ? `https://shamela.ws/book/${bookId}/${pg}` : '';
+}
+function shOpen(bid,num,kind,words){
+  const mem=bid && ktMem.get('shamela/'+bid+'.json');
+  if(mem && (bid!=='muslim' || KT_STD)){
+    const u=shUrlFromMap(mem,bid,num,kind);
+    if(u){ extOpenUrl(u); return; }
+  }
+  if(bid){
+    (async()=>{
+      try{
+        if(bid==='muslim' && !KT_STD){ const d=await ktGet('muslim/std.json'); KT_STD=(d&&d.n)||null; }
+        const m=await ktGet('shamela/'+bid+'.json');
+        const u=shUrlFromMap(m,bid,num,kind);
+        if(u){ extOpenUrl(u); return; }
+      }catch(e){}
+      if(words){ putClipboard(words); shamelaHelp(words,()=>extOpenUrl('https://shamela.ws/search')); }
+      else extOpenUrl('https://shamela.ws/search');
+    })();
+    return;
+  }
+  if(!words){ toast('No Arabic text for this hadith'); return; }
+  putClipboard(words); shamelaHelp(words,()=>extOpenUrl('https://shamela.ws/search'));
+}
 function ktExt(k,h,w){ const cut=h[7]||{}, ar=(h[2]||'').slice(cut.a||0).replace(/[\u064B-\u0652\u0670]/g,'');
   const words=ar.replace(/[^\u0621-\u064A\s]/g,' ').split(/\s+/).filter(Boolean).slice(0,9).join(' ');   // letters only: punctuation and quotes would spoil the search
-  if(!words){ toast('No Arabic text for this hadith'); return; }
-  const go=u=>{ try{ goingAway(); }catch(e){} const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); };
-  if(w==='dr'){ go('https://dorar.net/hadith/search?q='+encodeURIComponent(words)); return; }
-  putClipboard(words); shamelaHelp(words,()=>go('https://shamela.ws/search')); }
+  if(w==='dr'){ if(!words){ toast('No Arabic text for this hadith'); return; } extOpenUrl('https://dorar.net/hadith/search?q='+encodeURIComponent(words)); return; }
+  shOpen(k.id, h[0], w==='shf'?'syarah':'book', words); }
 /* How to search Maktabah Syamilah (Azli, 18 Oct 2026). Labels quoted as shamela.ws shows them (checked 18 Oct 2026). */
 function shamelaHelp(words,open){ const ms=sL()==='ms';
   const steps = ms ? [
@@ -2208,6 +2310,7 @@ function ktCopy(k,h){ const show=ktShow(), cut=h[7]||{}, [n,ref]=h, gr=h[5], ar=
   const g = gr.map(([w,v])=>`${KT_GR[w]||w}: ${w==='tir'?v:ktGradeTxt(v)}`).join('; ');
   putClipboard(`${tr}\n\n(${k.en} ${ktN(k.id,n)}${g?' · '+g:''})`).then(ok=>toast(ok?'Copied':'Could not copy')); }
 async function ktKitab(id,sn,focus,q){ const k=ktBooks.find(x=>x.id===id), s=k.sections.find(x=>x.n===sn);
+  shPreload(id);
   const b=openPanel('ktS',ktSecName(s,true),`<p class="note">Loading…</p>`);
   let d; try{ d=await ktGet(`${id}/${sn}.json`); }catch(e){ b.innerHTML='<p class="note">This kitab needs the internet the first time; after that it is kept on the phone.</p>'; return; }
   if(document.getElementById('ktS')?.hidden!==false) return;
@@ -2257,13 +2360,20 @@ function ktKitabBook(k,s,hs,b,focus,q){ const id=k.id, sn=s.n, pnl=document.getE
   pnl.__bkRe=()=>ktKitab(id,sn,hs[i][0]);
   const find=n=>{ const h=hs.find(x=>x[0]===n); return h&&{h,sn}; };
   list.onclick=e=>{ ktCardClick(e,k,find,()=>draw()); }; }
-/* "bukhari 10", "muslim 8a", "Sahih al-Bukhari 10", "abu daud 5", "tirmizi 3": opens that hadith by the book's own standard
-   number (Muslim: 'Abd al-Baqi's numbers, as cited) instead of searching the words (Azli, 6 Nov 2026). */
+/* "bukhari 10", "Bukhari no. 1200", "HR. Bukhari 1200", "muslim 8a", "Sahih al-Bukhari 10", "abu daud 5", "tirmizi 3":
+   opens that hadith by the book's own standard number (Muslim: 'Abd al-Baqi's numbers, as cited) instead of searching words. */
 const KT_ALIAS=[['bukhari',/^(sahih )?(al[- ]?|imam )?bukh[ao]ri$/],['muslim',/^(sahih )?(imam )?muslim$/],['abudawud',/^(sunan )?(abi|abu|abou) ?da[wu]u?d$|^abudawud$/],
   ['tirmidhi',/^((jami'?|jamiu?|sunan) )?(al[- ]?|at[- ]?)?t[ie]rmi(dh|z|d)i$/],['nasai',/^(sunan )?(al[- ]?|an[- ]?)?nasa'?i$|^nasaie$/],['ibnmajah',/^(sunan )?ibnu? ?majah?$/],
   ['malik',/^(al[- ]?)?muwatt?a'?( (imam )?malik)?$|^malik$/],['shamail',/^(al[- ]?|asy[- ]?|ash[- ]?)?(sh|sy)ama'?il( (at[- ]?)?tirmidhi)?$|^shamail$/],['ahmad',/^(musnad )?(imam )?ahm[ae]d( (ibn|bin) hanbal)?$/]];
-function ktRefParse(q){ const m=String(q).trim().toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').match(/^(.+?)[\s:#.,-]*(?:no\.?\s*|hadith\s*|hadis\s*)?(\d+)\s*([a-z])?$/); if(!m) return null;
-  const w=m[1].trim().replace(/[\s:#.,-]+$/,''), hit=KT_ALIAS.find(([,rx])=>rx.test(w)); if(!hit) return null; return {id:hit[0], v:m[2]+(m[3]||'')}; }
+function ktRefParse(q){
+  const s=String(q||'').trim().toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ')
+    .replace(/^(?:h\.?\s*r\.?|riwayat|hadith|hadis|kitab)\s+/,'');
+  const m=s.match(/^(.+?)[\s:#.,-]*(?:no\.?\s*|nombor\s*|nomor\s*|hadith\s*|hadis\s*|#\s*)?(\d+)\s*([a-z])?$/);
+  if(!m) return null;
+  const w=m[1].trim().replace(/[\s:#.,-]+$/,''), hit=KT_ALIAS.find(([,rx])=>rx.test(w));
+  if(!hit) return null;
+  return {id:hit[0], v:m[2]+(m[3]||'')};
+}
 async function ktGoRef(r){ await ktPanel(); const k=(ktBooks||[]).find(x=>x.id===r.id); if(!k){ toast('That book is not in the app'); return; }
   let n=parseInt(r.v,10);
   if(r.id==='muslim'){ if(!KT_STD){ try{ const d=await ktGet('muslim/std.json'); KT_STD=(d&&d.n)||null; }catch(e){} }
@@ -4684,7 +4794,7 @@ const SIRAH_ERA={pre:['Before prophethood','Sebelum kenabian'],mak:['Makkah: pro
 const SIRAH_KIND={none:['No authentic basis','Tiada asas yang sahih','#b3261e'],weak:['Weak','Lemah','#c25e00'],disputed:['Scholars differ','Ulama berbeza pendapat','#8a6d00'],hist:['Historians\' report: no checked chain','Riwayat ahli sejarah: sanad tidak disemak','#5b6b7a']};
 const sL=()=>{ const u=store.get('uiLang','auto'); return u==='ms'||u==='en'? u : APP_LANG; }, sT=o=>o?(o[sL()]||o.en||''):'', sCE=c=>sL()==='ms'?String(c).replace(/^c\. /,'sekitar ')+' M':String(c)+' CE';
 async function sirahLoad(){ if(sirahD) return sirahD; const j=await ktGet('../sirah/sirah.json'); sirahD=j; return j; }
-async function sirahBooks(){ if(ktBooks) return; try{ const bj=await ktGet('books2.json'); ktBooks=bj.books; ktHeV=bj.he||{}; }catch(e){} }
+async function sirahBooks(){ if(ktBooks) return; try{ const bj=await ktGet('books2.json'); ktApplyBooks(bj); }catch(e){} }
 const sirahBmAll=()=>store.get('sirahBm',{});
 const SIRAH_ULAMA=[['az-Zuhri',124,742,'reports on the Maghazi'],["Musa ibn 'Uqbah",141,758,'al-Maghazi'],['Ibn Ishaq',150,767,'as-Sirah (through Ibn Hisham)'],["al-Waqidi",207,823,'al-Maghazi'],['Ibn Hisham',218,833,'as-Sirah an-Nabawiyyah'],["Abu 'Ubayd",224,838,'al-Amwal'],["Ibn Sa'd",230,845,'at-Tabaqat al-Kubra'],['Ahmad ibn Hanbal',241,855,'al-Musnad'],['al-Bukhari',256,870,'al-Jami\' as-Sahih, al-Adab al-Mufrad'],['Muslim',261,875,'as-Sahih'],['Ibn Majah',273,887,'as-Sunan'],['Abu Dawud',275,889,'as-Sunan'],['at-Tirmidhi',279,892,"al-Jami', ash-Shama'il"],["an-Nasa'i",303,915,'as-Sunan'],['Ibn Khuzaymah',311,924,'as-Sahih'],['at-Tabarani',360,971,"al-Mu'jam al-Kabir"],['ad-Daraqutni',385,995,'as-Sunan'],['al-Hakim',405,1014,'al-Mustadrak'],["Abu Nu'aym",430,1038,"Dala'il an-Nubuwwah"],['Ibn Hazm',456,1064,"Jawami' as-Sirah"],['al-Bayhaqi',458,1066,"Dala'il an-Nubuwwah, as-Sunan al-Kubra"],["Ibn 'Abd al-Barr",463,1071,"al-Isti'ab"],['as-Suhayli',581,1185,'ar-Rawd al-Unuf'],['Ibn al-Jawzi',597,1201,'al-Wafa, Talqih Fuhum Ahl al-Athar'],['Ibn al-Athir',630,1233,'Usd al-Ghabah'],['adh-Dhahabi',748,1348,"Tarikh al-Islam, Talkhis al-Mustadrak"],['Ibn al-Qayyim',751,1350,"Zad al-Ma'ad"],['Ibn Kathir',774,1373,'al-Bidayah wa an-Nihayah, al-Fusul'],["al-'Iraqi",806,1404,"Takhrij Ahadith al-Ihya'"],['al-Haythami',807,1405,"Majma' az-Zawa'id"],["Ibn Hajar al-'Asqalani",852,1449,'Fath al-Bari, al-Isabah, Taqrib at-Tahdhib'],['al-Qastallani',923,1517,'al-Mawahib al-Laduniyyah'],['al-Albani',1420,1999,"Silsilat al-Ahadith ad-Da'ifah, Fiqh as-Sirah"],["Shu'ayb al-Arna'ut",1438,2016,'Takhrij al-Musnad, Takhrij Siyar A\'lam an-Nubala\'']];
 function sirahTitleOf(id){ const e=sirahD?.events.find(x=>x.id===id); if(e) return sT(e.title); const c=store.get('sirahTitles',{})[id]; return c?(c[sL()]||c.en):id; }
