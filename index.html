@@ -82,11 +82,14 @@ main.fit{padding-block:8px 76px}
 
 /* Mushaf page: the 15 lines of the Madinah Mushaf, each line filling the width */
 .mpage{direction:rtl;font-family:var(--ar);--lh:2.1em;user-select:none;-webkit-user-select:none}
-.mline{display:flex;align-items:stretch;justify-content:center;height:var(--lh);white-space:nowrap;padding-inline:.12em}
-.mline>span{display:flex;align-items:center;flex:none;cursor:pointer}
+.mline{display:flex;align-items:stretch;justify-content:center;height:var(--lh);white-space:nowrap;padding-inline:.12em;position:relative;isolation:isolate}
+.mline>span{display:flex;align-items:center;flex:none;cursor:pointer;position:relative}
+.mline>span::before{content:none;position:absolute;inset:0;z-index:-1;pointer-events:none}
 .mline>.sp{flex:1 1 0;min-width:.22em;max-width:1.15em;cursor:default}
-.mline .sh{background:var(--shade)}
-.mline .sel{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.mline>.hsp{flex:0 0 .18em!important;min-width:.18em!important;max-width:.18em!important;cursor:default}
+.mline>.hmk{color:color-mix(in srgb,var(--gold-hi,#8a6d00) 75%,var(--fg));cursor:default}
+.mline>.sh::before{content:'';background:var(--shade)}
+.mline>.sel::before{content:'';background:color-mix(in srgb,var(--accent) 22%,var(--bg))}
 .mline .num{margin-inline:.04em;vertical-align:0;font-size:1.25em}
 .spage+.spage{margin-top:18px;padding-top:10px;border-top:1px solid var(--line)}
 .num.hl{position:relative}.num.hl::after{content:"📖";position:absolute;top:-.95em;inset-inline-end:-.35em;font:normal .62em/1 "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;pointer-events:none}
@@ -111,13 +114,18 @@ main.fit{padding-block:8px 76px}
 .pagehead .arname{font-size:1.3em;line-height:1}
 .where b.arname{text-align:left;font-size:18px;line-height:1.25}
 .pagefoot.tight{margin-top:6px}
-.mline .sh2,.sh2{background:color-mix(in srgb,var(--accent) 17%,var(--bg))}
-.mline .mr,.ay.mr,.row.mr{background:color-mix(in srgb,#4a78b8 22%,var(--bg));--bsc:color-mix(in srgb,#4a78b8 80%,var(--fg))}
-.mline .rk,.ay.rk,.row.rk{background:color-mix(in srgb,#c79a3a 18%,var(--bg));--bsc:color-mix(in srgb,#c79a3a 85%,var(--fg))}
+.sh2:not(.mline>span){background:color-mix(in srgb,var(--accent) 17%,var(--bg))}
+.mline>.sh2::before{content:'';background:color-mix(in srgb,var(--accent) 17%,var(--bg))}
+.ay.mr,.row.mr{background:color-mix(in srgb,#4a78b8 22%,var(--bg))}
+.mline>.mr::before{content:'';background:color-mix(in srgb,#4a78b8 22%,var(--bg))}
+.mline .mr,.ay.mr,.row.mr{--bsc:color-mix(in srgb,#4a78b8 80%,var(--fg))}
+.ay.rk,.row.rk{background:color-mix(in srgb,#c79a3a 18%,var(--bg))}
+.mline>.rk::before{content:'';background:color-mix(in srgb,#c79a3a 18%,var(--bg))}
+.mline .rk,.ay.rk,.row.rk{--bsc:color-mix(in srgb,#c79a3a 85%,var(--fg))}
 .mline .sh2,.ay.sh2,.row.sh2{--bsc:color-mix(in srgb,var(--accent) 85%,var(--fg))}
 
 body:has(.selbar) .toast{bottom:auto;top:calc(80px + var(--sat))}
-.mline .pick{background:color-mix(in srgb,var(--accent) 38%,transparent)!important}
+.mline>.pick::before{content:'';background:color-mix(in srgb,var(--accent) 38%,var(--bg))!important}
 main{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .selbar.mini{left:0;right:0;bottom:auto;padding:0 8px}
 .selbar.mini.at-top{top:calc(var(--sat) + 4px)}
@@ -179,7 +187,7 @@ main.fit{position:fixed;left:0;right:0;top:var(--pt,var(--sat));bottom:var(--pb,
   display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 main.fit>*{width:100%;max-width:46rem;margin-inline:auto}
 main.fit .pagefoot.tight{margin-top:4px}
-@media (orientation:landscape){ main.fit{padding-inline:max(28px,var(--sal));justify-content:flex-start;overflow-y:auto} main.fit>*{max-width:none} }
+@media (orientation:landscape){ main.fit{padding-inline:max(28px,var(--sal));justify-content:flex-start;overflow-y:auto;overflow-anchor:none} main.fit>*{max-width:none} }
 .bmrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .bmc{width:40px;height:40px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--line);background:var(--c)}
 .bmc[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--fg)}
@@ -286,9 +294,10 @@ body.immersive .pbar-in{width:auto;padding:2px;border-radius:50%;box-shadow:0 1p
 body.immersive .pbar .ib.pbmain{width:36px;height:36px}
 body.immersive .pbar .ib.pbmain svg{width:18px;height:18px}
 body.immersive .pbar .pbar-t,body.immersive #pbPrev,body.immersive #pbNext,body.immersive #pbStop{display:none}
-.mline .playing,.ay.playing,.row.playing{background:color-mix(in srgb,var(--accent) 22%,var(--bg))!important;border-radius:4px}
+.ay.playing,.row.playing{background:color-mix(in srgb,var(--accent) 22%,var(--bg))!important;border-radius:4px}
+.mline>.playing::before{content:'';background:color-mix(in srgb,var(--accent) 22%,var(--bg))!important;border-radius:4px}
 .mline .said{color:var(--said)!important}
-.mline .now{background:color-mix(in srgb,var(--said) 16%,transparent)!important;border-radius:4px}
+.mline>.now::before{content:'';background:color-mix(in srgb,var(--said) 16%,transparent)!important;border-radius:4px}
 :root{--said:color-mix(in srgb,#d32f2f 78%,var(--fg))}
 /* Listen & repeat */
 .tq{position:fixed;inset:0;z-index:45;background:var(--bg);overflow:auto;padding:calc(var(--sat,0px) + 8px) 16px calc(var(--sab,0px) + 24px)}
@@ -726,7 +735,7 @@ a.tile{text-decoration:none;color:inherit}
 <header class="top"><div class="top-in">
   <button class="ib" id="btnHome" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z"/></svg></button>
   <button class="ib" id="btnNav" aria-label="Surahs and pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.118</small></button>
+  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.119</small></button>
   <button class="ib" id="btnBlk" aria-label="Waqaf and ibtida' colours" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="5" rx="1.5" fill="currentColor" fill-opacity=".25"/><rect x="4" y="14" width="16" height="5" rx="1.5"/></svg></button>
   <button class="ib" id="btnBm" aria-label="Bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button>
   <button class="ib" id="btnSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -1607,6 +1616,11 @@ function surahHeader(s){
    + ((s!==1 && s!==9) ? `<div class="basmala">${BASMALA}</div>` : '');
 }
 function setFitMode(on){ document.body.classList.toggle('fitmode',on); }
+let _lastPg=null, _needTop=false;
+function scrollPageTop(){
+  main.scrollTop=0; window.scrollTo(0,0);
+  requestAnimationFrame(()=>{ main.scrollTop=0; window.scrollTo(0,0); });
+}
 /* The page is named after the surah that begins on it (as in the printed mushaf); otherwise the surah it continues. */
 function pageSurah(p){ for(let g=pageStart[p]; g<pageStart[p+1]; g++) if(A[g][1]===1) return A[g][0]; return A[pageStart[p]][0]; }
 /* Juz and page labels follow the "Surah name" setting: Latin, or Arabic (الجزء ٣٠, page number in Arabic digits). */
@@ -1616,6 +1630,7 @@ function headName(p){ const s=S[pageSurah(p)-1]; return st.sname==='ar'? `<span 
 function renderReader(){
   hz=null; document.getElementById('dock').classList.remove('hz');
   const p=st.page, g0=pageStart[p], g1=pageStart[p+1]-1;
+  if(_lastPg!==p){ _lastPg=p; if(st.sel==null) _needTop=true; }
   const first=A[g0];
   { const ps=S[pageSurah(p)-1], w=document.getElementById('whereT'); w.textContent = st.sname==='ar'? `سورة ${ps[0]}` : ps[1]; w.classList.toggle('arname', st.sname==='ar'); }
   { const ws=document.getElementById('whereS'); ws.textContent = st.sname==='ar'? `الجزء ${arNum(first[5])} · صفحة ${arNum(p)}` : `Juz ${first[5]} · Page ${p}`; ws.dir='auto'; }
@@ -1628,11 +1643,14 @@ function renderReader(){
   } else if(!st.tr && !st.flow){
     main.classList.add('fit','turning'); setFitMode(true); main.innerHTML = buildPage(p);
     fitPage(); main.classList.remove('turning');
+    if(_needTop){ _needTop=false; scrollPageTop(); }
     fitWhenReady();
   } else if(!st.tr){
     main.innerHTML = buildMushaf(g0,g1) + pageFoot(p);
+    if(_needTop){ _needTop=false; scrollPageTop(); }
   } else {
     main.innerHTML = buildRows(p);
+    if(_needTop){ _needTop=false; scrollPageTop(); }
   }
   syncBlkBtn(); if(typeof pl!=='undefined' && pl){ setTimeout(plMark,0); pageReady.then(()=>setTimeout(plMark,0)); }
   document.getElementById('btnTr').setAttribute('aria-pressed', st.tr);
@@ -1755,7 +1773,9 @@ function buildGlyph(p,set){
       const sc=wshade(g,w);
       if(i>0){ const both=sc && sc===pc && sameGroup(pg_,pw_,g,w); h+=`<span class="sp${both?sc:''}"></span>`; }
       const cls=sc+(st.sel===g?' sel':'');
-      h+= end? `<span class="mk${cls}" data-g="${g}" data-w="${w}"><span class="gmk${bmAttr(g)}">${wt}</span></span>` : `<span class="wd${cls}" data-g="${g}" data-w="${w}">${wt}</span>`;
+      const isHizb = !end && w===0 && wt.length>1 && A[g][2].startsWith('۞');
+      if(isHizb) h+=`<span class="hmk${cls}" data-g="${g}">${wt[0]}</span><span class="sp hsp${sc}"></span><span class="wd${cls}" data-g="${g}" data-w="${w}">${wt.slice(1)}</span>`;
+      else h+= end? `<span class="mk${cls}" data-g="${g}" data-w="${w}"><span class="gmk${bmAttr(g)}">${wt}</span></span>` : `<span class="wd${cls}" data-g="${g}" data-w="${w}">${wt}</span>`;
       pg_=g; pw_=w; pc=sc; });
     h+='</div>';
   }
@@ -1773,7 +1793,10 @@ function renderGlyph(p){
   const set=st.mushaf, my=++turnSeq; pageReady=new Promise(r=>pageReadyRes=r);
   const needB = D.G.P[p-1].some(l=>l[0]==='b');
   const show=()=>{ if(my!==turnSeq || hz || st.tr) return;
-    main.classList.add('fit','turning'); setFitMode(true); main.innerHTML=buildGlyph(p,set); fitGlyph(); main.classList.remove('turning'); glyphEverOk=true; pageReadyRes&&pageReadyRes();
+    main.classList.add('fit','turning'); setFitMode(true); main.innerHTML=buildGlyph(p,set); fitGlyph(); main.classList.remove('turning');
+    if(st.sel!=null){ _needTop=false; const el=main.querySelector(`[data-g="${st.sel}"]`); if(el) el.scrollIntoView({block:'center'}); }
+    else if(_needTop){ _needTop=false; scrollPageTop(); }
+    glyphEverOk=true; pageReadyRes&&pageReadyRes();
     [p+1,p-1,p+2].forEach(q=>{ if(q>=1&&q<=604) loadPageFont(set,q); }); if(needB||p<=3) loadPageFont(set,1); };
   const fonts=[loadPageFont(set,p)]; if(needB) fonts.push(loadPageFont(set,1));
   let done=false;
@@ -1797,8 +1820,8 @@ try{ new ResizeObserver(()=>{ if(main.classList.contains('fit')){ clearTimeout(r
 
 
 function pageFoot(p){ return `<div class="pagefoot"><span class="pageno">${pageNoTxt(p)}</span></div>`; }
-function goPage(p, sel){ st.page=Math.min(604,Math.max(1,p)); st.sel = sel ?? null; renderReader();
-  if(sel!=null){ const el=main.querySelector(`[data-g="${sel}"]`); if(el) el.scrollIntoView({block:'center'}); } else window.scrollTo(0,0); }
+function goPage(p, sel){ st.page=Math.min(604,Math.max(1,p)); st.sel = sel ?? null; _needTop = (sel == null); renderReader();
+  if(sel!=null){ const sc=()=>{ const el=main.querySelector(`[data-g="${sel}"]`); if(el) el.scrollIntoView({block:'center'}); }; sc(); pageReady.then(sc); } else scrollPageTop(); }
 function goAyah(g){ goPage(A[g][4], g); }
 /* ---- Continuous scroll (Azli, 18 Oct 2026): pages one under another; more are added as you scroll either way, far
    ones are dropped, and the top bar, last-read page and page buttons follow the page in view.
@@ -3605,8 +3628,9 @@ async function turnTo(dir,fromDeg){
   if(turning) return; turning=true; const guard=setTimeout(()=>{ setTurn(0); turning=false; },3000);
   try{
     await animTurn(fromDeg||0, 90, dir, 230*(1-(fromDeg||0)/90)+60);   // old page turns away
-    st.page=to; st.sel=null; renderReader(); if(!main.classList.contains('fit')) window.scrollTo(0,0); else main.scrollTop=0;
+    st.page=to; st.sel=null; _needTop=true; renderReader(); scrollPageTop();
     await Promise.race([pageReady, new Promise(r=>setTimeout(r,1200))]);
+    scrollPageTop();
     await animTurn(90, 0, -dir, 260);                                   // new page settles in from the other edge
   } finally { setTurn(0); clearTimeout(guard); turning=false; }
 }
@@ -3651,8 +3675,8 @@ async function curlFinish(c,commit){
   turning=true; const guard=setTimeout(()=>{ curlEnd(c); turning=false; },3500);
   try{
     await curlAnim(c, commit?1:0, commit? 120+420*(1-c.p) : 220*c.p+60);
-    if(commit){ st.page=c.to; st.sel=null; renderReader(); if(c.fit) main.scrollTop=0; else window.scrollTo(0,0); await Promise.race([pageReady,new Promise(r=>setTimeout(r,1200))]); }
-  } finally { curlEnd(c); clearTimeout(guard); turning=false; }
+    if(commit){ st.page=c.to; st.sel=null; _needTop=true; renderReader(); scrollPageTop(); await Promise.race([pageReady,new Promise(r=>setTimeout(r,1200))]); scrollPageTop(); }
+  } finally { curlEnd(c); if(commit) scrollPageTop(); clearTimeout(guard); turning=false; }
 }
 function turnPage(dir){ if(st.scroll && !hz){ const to=st.page+dir; if(to>=1&&to<=604) goPage(to); return; } if(turning) return; const c=curlBegin(dir); if(!c) return turnTo(dir,0); curlSet(c,0.01); curlFinish(c,true); }
 // listen on the whole screen, so a swipe in the side margins (wide screens, scrolling views) also turns the page
@@ -4435,7 +4459,7 @@ function histSheet(){
 async function sha(s){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function aboutSheet(){
   openSheet('Sources & verification', `
-  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.118.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
+  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.119.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
   <div class="card" style="padding:10px 12px;margin:8px 0"><b>${sL()==='ms'?'Penafian':'Disclaimer'}</b><p class="note" style="margin:4px 0 0">${sL()==='ms'?'Untuk kegunaan peribadi sahaja: percuma, tidak dijual dan tidak boleh digunakan secara komersial. Kandungan milik penerbit masing-masing (disenaraikan di bawah) dan dipaparkan tanpa diubah. Sirah, Sifat Solat dan Solat Jumaat ditulis untuk aplikasi ini daripada sumber yang dinamakan. Ini alat bantu belajar, bukan fatwa: rujuk ulama yang berkelayakan untuk hukum.':'For personal use only: free, not for sale, and not to be used commercially. The contents belong to their publishers (listed below) and are shown unchanged. The Sirah, Sifat Solat and Solat Jumaat are written for this app from the sources named in them. This is a study aid, not a fatwa: ask a qualified scholar for rulings.'}</p></div>
   <p id="integ" class="note">Checking the text in this copy of the app…</p>
   <ul class="src">
