@@ -735,7 +735,7 @@ a.tile{text-decoration:none;color:inherit}
 <header class="top"><div class="top-in">
   <button class="ib" id="btnHome" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z"/></svg></button>
   <button class="ib" id="btnNav" aria-label="Surahs and pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.119</small></button>
+  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.120</small></button>
   <button class="ib" id="btnBlk" aria-label="Waqaf and ibtida' colours" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="5" rx="1.5" fill="currentColor" fill-opacity=".25"/><rect x="4" y="14" width="16" height="5" rx="1.5"/></svg></button>
   <button class="ib" id="btnBm" aria-label="Bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button>
   <button class="ib" id="btnSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -3320,12 +3320,15 @@ function backupApply(o){
   catch(e){ toast('Restore failed: the phone storage is full'); return; }
   store.set('restoredAt',Date.now()); toast('Restored. Reopening the app…'); setTimeout(()=>location.reload(),700); }
 /* ---- Tafsir ----
-   Texts from QuranEnc.com, shown unchanged (their terms: no changes, name the publisher and source).
-   Kept in this app's GitHub repository by a monthly job (tools/fetch_tafsir.py) and saved on the phone after first use. */
+   Al-Mukhtasar & As-Sa'di from QuranEnc.com (monthly job tools/fetch_tafsir.py);
+   Ibn Kathir (BI/EN/AR) built by tools/build_ibn_kathir.py. All saved on the phone after first use. */
+const TAFSIR_BOOKS=[['mokhtasar','Al-Mukhtasar'],['saadi',"As-Sa'di"],['ibnkathir','Ibn Kathir']];
 const TAFSIRS=[
-  ['indonesian_mokhtasar','Al-Mukhtasar','Bahasa Indonesia','Tafsir Center for Quranic Studies (Markaz Tafsir)','arabic_mokhtasar'],
-  ['english_mokhtasar','Al-Mukhtasar','English','Tafsir Center for Quranic Studies (Markaz Tafsir)','arabic_mokhtasar'],
-  ['indonesian_saadi','As-Sa\'di','Bahasa Indonesia','Shaykh Abdurrahman bin Nasir as-Sa\'di (d. 1376 AH / 1956 CE)','arabic_saadi']];
+  ['indonesian_mokhtasar','mokhtasar','Al-Mukhtasar','id','Bahasa Indonesia','Tafsir Center for Quranic Studies (Markaz Tafsir)','arabic_mokhtasar','QuranEnc.com','https://quranenc.com/en/browse/indonesian_mokhtasar','shown without changes'],
+  ['english_mokhtasar','mokhtasar','Al-Mukhtasar','en','English','Tafsir Center for Quranic Studies (Markaz Tafsir)','arabic_mokhtasar','QuranEnc.com','https://quranenc.com/en/browse/english_mokhtasar','shown without changes'],
+  ['indonesian_saadi','saadi',"As-Sa'di",'id','Bahasa Indonesia',"Shaykh Abdurrahman bin Nasir as-Sa'di (d. 1376 AH / 1956 CE)",'arabic_saadi','QuranEnc.com','https://quranenc.com/en/browse/indonesian_saadi','shown without changes'],
+  ['indonesian_ibnkathir','ibnkathir','Ibn Kathir','id','Bahasa Indonesia',"Al-Hafiz 'Imaduddin Isma'il bin 'Umar bin Katsir (d. 774 AH / 1373 CE)",'arabic_ibnkathir','Tafsir Ibnu Katsir (Bahasa Indonesia)','https://github.com/renpwn/alquran.js','classical Indonesian translation'],
+  ['english_ibnkathir','ibnkathir','Ibn Kathir','en','English',"Al-Hafiz Ibn Kathir · Darussalam Abridged (Shaykh Safiur-Rahman al-Mubarakpuri)",'arabic_ibnkathir','Quran.com / QUL','https://qul.tarteel.ai/resources/tafsir/tafsir-ibn-kathir-english','abridged English edition']];
 const tafMem=new Map();
 async function tafLoad(key,s){ const id=key+'/'+p3(s)+'.json'; if(tafMem.has(id)) return tafMem.get(id);
   const j=await dlGet('tafsir',id,{ok:j=>!!j&&(Array.isArray(j.ayat)||Array.isArray(j.blocks)),revalidate:true}); tafMem.set(id,j); return j; }
@@ -3333,10 +3336,16 @@ let tafMeta=null;
 async function tafIndex(){ if(tafMeta) return tafMeta; try{ tafMeta=await dlGet('tafsir','index.json',{fresh:true}); return tafMeta; }catch(e){ return {}; } }
 function tafsirSheet(g){
   let key=store.get('tafsir', st.lang==='en'?'english_mokhtasar':'indonesian_mokhtasar'); if(!TAFSIRS.some(t=>t[0]===key)) key='indonesian_mokhtasar';
-  let showAr=store.get('tafsirAr',false);
-  const draw=async()=>{ const a=A[g], s=a[0], T=TAFSIRS.find(t=>t[0]===key);
+  let prefLang=(TAFSIRS.find(t=>t[0]===key)||TAFSIRS[0])[3];
+  let showAr=store.get('tafsirAr',false), tfSeq=0;
+  const draw=async()=>{ const my=++tfSeq, a=A[g], s=a[0], T=TAFSIRS.find(t=>t[0]===key), bk=T[1], curL=T[3];
+    const hasEn=TAFSIRS.some(t=>t[1]===bk && t[3]==='en');
     openSheet(`Tafsir · ${S[s-1][1]} ${s}:${a[1]}`, `
-     <div class="seg" id="tfK" style="margin-top:0">${TAFSIRS.map(t=>`<button data-k="${t[0]}" aria-pressed="${t[0]===key}">${t[1]} · ${t[2]==='English'?'English':'Indonesia'}</button>`).join('')}</div>
+     <div class="seg" id="tfB" style="margin-top:0">${TAFSIR_BOOKS.map(([id,nm])=>`<button data-b="${id}" aria-pressed="${id===bk}">${nm}</button>`).join('')}</div>
+     <div class="seg" id="tfL" style="margin-top:6px">
+      <button data-l="id" aria-pressed="${curL==='id'}">Bahasa Indonesia</button>
+      <button data-l="en" aria-pressed="${curL==='en'}" ${hasEn?'':'disabled style="opacity:.45"'}>English${hasEn?'':' (N/A)'}</button>
+     </div>
      <div class="arl" dir="rtl" style="margin:14px 0 6px;font-size:24px;line-height:1.9">${a[2]}<span class="num">${arNum(a[1])}</span></div>
      ${st.tl!=='off'&&TL[st.tl]?`<div class="note" style="font-style:italic;color:var(--accent);margin:-2px 0 10px">${esc(tlText(g))}</div>`:''}
      <div id="tfT" class="note" dir="auto" style="font-family:var(--ui),var(--ar);font-size:16px;line-height:1.7;color:var(--ink);white-space:pre-wrap">Loading…</div>
@@ -3345,14 +3354,19 @@ function tafsirSheet(g){
       <button class="pill" id="tfP" ${g<=0?'disabled':''}>‹ Previous ayah</button>
       <button class="pill" id="tfN" ${g>=A.length-1?'disabled':''}>Next ayah ›</button>
       <button class="pill" id="tfR" aria-pressed="${showAr}">${showAr?"Hide Arabic original":"Show Arabic original"}</button></div>
-     <p class="note" id="tfS" style="font-size:12px;margin-top:14px">${esc(T[1])} (${esc(T[2])}) · ${esc(T[3])}. Source: <a href="https://quranenc.com/en/browse/${T[0]}" target="_blank" rel="noopener">QuranEnc.com</a>, shown without changes.</p>`);
-    sheetB.querySelector('#tfK').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; key=b.dataset.k; store.set('tafsir',key); draw(); };
+     <p class="note" id="tfS" style="font-size:12px;margin-top:14px">${esc(T[2])} (${esc(T[4])}) · ${esc(T[5])}. Source: <a href="${T[8]}" target="_blank" rel="noopener">${esc(T[7])}</a>, ${esc(T[9])}.</p>`);
+    sheetB.querySelector('#tfB').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
+      const nb=b.dataset.b, hit=TAFSIRS.find(t=>t[1]===nb && t[3]===prefLang) || TAFSIRS.find(t=>t[1]===nb);
+      if(!hit) return; key=hit[0]; store.set('tafsir',key); draw(); };
+    sheetB.querySelector('#tfL').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return;
+      const nl=b.dataset.l, hit=TAFSIRS.find(t=>t[1]===bk && t[3]===nl);
+      if(!hit) return; prefLang=nl; key=hit[0]; store.set('tafsir',key); draw(); };
     sheetB.querySelector('#tfP').onclick=()=>{ if(g>0){ g--; draw(); } };
     sheetB.querySelector('#tfN').onclick=()=>{ if(g<A.length-1){ g++; draw(); } };
     sheetB.querySelector('#tfR').onclick=()=>{ showAr=!showAr; store.set('tafsirAr',showAr); draw(); };
     const put=(id,txt)=>{ const el=document.getElementById(id); if(el && sheetB.contains(el)) el.textContent=txt; };
     const pick=(j,n)=>{
-      if(j.blocks){ // As-Sa'di: explanations may cover several ayat together
+      if(j.blocks){ // As-Sa'di & Ibn Kathir: explanations may cover several ayat together
         const b=j.blocks.find(x=>x[0]<=n && n<=x[1]);
         if(!b) return 'This tafsir has no separate explanation for this ayah (for example, letters at the start of a surah). See the ayah before or after it.';
         const head = b[1]>b[0] ? `(Ayat ${b[0]}–${b[1]} are explained together.)\n\n` : '';
@@ -3360,10 +3374,10 @@ function tafsirSheet(g){
         return intro + head + (b[2] ? b[2]+'\n\n' : '') + b[3]; }
       const r=j.ayat.find(x=>x[0]===n); if(r && r[1] && r[1].trim()) return r[1]+(r[2]?'\n\n'+r[2]:'');
       return 'No explanation for this ayah in this tafsir.'; };
-    try{ const j=await tafLoad(key,s); if(A[g][0]!==s) return; put('tfT', pick(j,a[1])); }
-    catch(e){ put('tfT','Could not load the tafsir. It needs the internet the first time; after that this surah is saved on the phone.'); }
-    if(showAr){ try{ const j=await tafLoad(T[4],s); put('tfA', pick(j,a[1])); }catch(e){ put('tfA','Could not load the Arabic original.'); } }
-    tafIndex().then(m=>{ const x=m[key]; const el=document.getElementById('tfS'); if(x && x.retrieved && el && sheetB.contains(el)) el.insertAdjacentText('beforeend',` Retrieved ${x.retrieved}.`); });
+    try{ const j=await tafLoad(key,s); if(my!==tfSeq) return; put('tfT', pick(j,a[1])); }
+    catch(e){ if(my!==tfSeq) return; put('tfT','Could not load the tafsir. It needs the internet the first time; after that this surah is saved on the phone.'); }
+    if(showAr){ try{ const j=await tafLoad(T[6],s); if(my!==tfSeq) return; put('tfA', pick(j,a[1])); }catch(e){ if(my===tfSeq) put('tfA','Could not load the Arabic original.'); } }
+    tafIndex().then(m=>{ if(my!==tfSeq) return; const x=m[key]; const el=document.getElementById('tfS'); if(x && x.retrieved && el && sheetB.contains(el)) el.insertAdjacentText('beforeend',` Retrieved ${x.retrieved}.`); });
   };
   draw(); }
 /* Blocks panel: on/off, mode, add by numbers, list */
@@ -4459,7 +4473,7 @@ function histSheet(){
 async function sha(s){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function aboutSheet(){
   openSheet('Sources & verification', `
-  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.119.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
+  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.120.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
   <div class="card" style="padding:10px 12px;margin:8px 0"><b>${sL()==='ms'?'Penafian':'Disclaimer'}</b><p class="note" style="margin:4px 0 0">${sL()==='ms'?'Untuk kegunaan peribadi sahaja: percuma, tidak dijual dan tidak boleh digunakan secara komersial. Kandungan milik penerbit masing-masing (disenaraikan di bawah) dan dipaparkan tanpa diubah. Sirah, Sifat Solat dan Solat Jumaat ditulis untuk aplikasi ini daripada sumber yang dinamakan. Ini alat bantu belajar, bukan fatwa: rujuk ulama yang berkelayakan untuk hukum.':'For personal use only: free, not for sale, and not to be used commercially. The contents belong to their publishers (listed below) and are shown unchanged. The Sirah, Sifat Solat and Solat Jumaat are written for this app from the sources named in them. This is a study aid, not a fatwa: ask a qualified scholar for rulings.'}</p></div>
   <p id="integ" class="note">Checking the text in this copy of the app…</p>
   <ul class="src">

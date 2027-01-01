@@ -43,5 +43,32 @@
   "hash": "3b1e258d57b2e02a",
   "retrieved": "2026-10-08",
   "source": "https://quranenc.com/en/browse/arabic_saadi"
+ },
+ "indonesian_ibnkathir": {
+  "title": "Tafsir Ibnu Katsir (Bahasa Indonesia)",
+  "by": "Al-Hafiz 'Imaduddin Isma'il bin 'Umar bin Katsir (d. 774 AH / 1373 CE)",
+  "language": "id",
+  "ayat": 6236,
+  "hash": "36a217d0c2eb3bbf",
+  "retrieved": "2027-01-01",
+  "source": "https://github.com/renpwn/alquran.js"
+ },
+ "english_ibnkathir": {
+  "title": "Tafsir Ibn Kathir (Abridged, English)",
+  "by": "Al-Hafiz Ibn Kathir · Darussalam Abridged (Shaykh Safiur-Rahman al-Mubarakpuri)",
+  "language": "en",
+  "ayat": 6236,
+  "hash": "b88e13daa15c49d2",
+  "retrieved": "2027-01-01",
+  "source": "https://qul.tarteel.ai/resources/tafsir/tafsir-ibn-kathir-english"
+ },
+ "arabic_ibnkathir": {
+  "title": "تفسير القرآن العظيم (تفسير ابن كثير)",
+  "by": "الحافظ عماد الدين إسماعيل بن عمر بن كثير (ت 774 هـ)",
+  "language": "ar",
+  "ayat": 6236,
+  "hash": "a3add78d4f02563d",
+  "retrieved": "2027-01-01",
+  "source": "https://quran.com"
  }
 }
