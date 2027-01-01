@@ -200,6 +200,10 @@ main.fit .pagefoot.tight{margin-top:4px}
 .rows{display:flex;flex-direction:column;gap:2px}
 .row{padding:12px 12px 14px;border-radius:14px;cursor:pointer}
 .row.sh{background:var(--shade)}
+.arl{direction:rtl;font-family:var(--ar)}
+div.arl{text-align:right}
+.tf-ar{font-family:var(--ar);font-size:1.22em;line-height:1.9;unicode-bidi:isolate}
+#tfB{flex-wrap:nowrap;gap:6px}#tfB button{flex:1;padding:0 8px;font-size:13px;white-space:nowrap;min-width:0}
 .row .arl{direction:rtl;text-align:right;font-family:var(--ar);font-size:var(--arsize);line-height:2.1}
 .row .tl{font-family:var(--read);font-size:15px;line-height:1.6;margin-top:4px;color:var(--accent);font-style:italic}
 .row .tr{font-family:var(--read);font-size:16px;line-height:1.65;margin-top:6px;color:var(--fg)}
@@ -735,7 +739,7 @@ a.tile{text-decoration:none;color:inherit}
 <header class="top"><div class="top-in">
   <button class="ib" id="btnHome" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z"/></svg></button>
   <button class="ib" id="btnNav" aria-label="Surahs and pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.120</small></button>
+  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.121</small></button>
   <button class="ib" id="btnBlk" aria-label="Waqaf and ibtida' colours" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="5" rx="1.5" fill="currentColor" fill-opacity=".25"/><rect x="4" y="14" width="16" height="5" rx="1.5"/></svg></button>
   <button class="ib" id="btnBm" aria-label="Bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button>
   <button class="ib" id="btnSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -3346,7 +3350,7 @@ function tafsirSheet(g){
       <button data-l="id" aria-pressed="${curL==='id'}">Bahasa Indonesia</button>
       <button data-l="en" aria-pressed="${curL==='en'}" ${hasEn?'':'disabled style="opacity:.45"'}>English${hasEn?'':' (N/A)'}</button>
      </div>
-     <div class="arl" dir="rtl" style="margin:14px 0 6px;font-size:24px;line-height:1.9">${a[2]}<span class="num">${arNum(a[1])}</span></div>
+     <div class="arl" dir="rtl" lang="ar" style="margin:14px 0 6px;font-size:24px;line-height:1.9">${a[2]}<span class="num">${arNum(a[1])}</span></div>
      ${st.tl!=='off'&&TL[st.tl]?`<div class="note" style="font-style:italic;color:var(--accent);margin:-2px 0 10px">${esc(tlText(g))}</div>`:''}
      <div id="tfT" class="note" dir="auto" style="font-family:var(--ui),var(--ar);font-size:16px;line-height:1.7;color:var(--ink);white-space:pre-wrap">Loading…</div>
      <div id="tfA" dir="rtl" lang="ar" style="display:${showAr?'block':'none'};white-space:pre-wrap;font-family:var(--ar),serif;font-size:calc(var(--arsize) * 0.679);line-height:1.9;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"></div>
@@ -3365,6 +3369,9 @@ function tafsirSheet(g){
     sheetB.querySelector('#tfN').onclick=()=>{ if(g<A.length-1){ g++; draw(); } };
     sheetB.querySelector('#tfR').onclick=()=>{ showAr=!showAr; store.set('tafsirAr',showAr); draw(); };
     const put=(id,txt)=>{ const el=document.getElementById(id); if(el && sheetB.contains(el)) el.textContent=txt; };
+    const putRich=(id,txt)=>{ const el=document.getElementById(id); if(!el || !sheetB.contains(el)) return;
+      el.innerHTML=esc(txt).replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[\s\u200C\u200D\u0640]*[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*/g,
+        m=>`<span class="tf-ar" dir="rtl" lang="ar">${m}</span>`); };
     const pick=(j,n)=>{
       if(j.blocks){ // As-Sa'di & Ibn Kathir: explanations may cover several ayat together
         const b=j.blocks.find(x=>x[0]<=n && n<=x[1]);
@@ -3374,7 +3381,7 @@ function tafsirSheet(g){
         return intro + head + (b[2] ? b[2]+'\n\n' : '') + b[3]; }
       const r=j.ayat.find(x=>x[0]===n); if(r && r[1] && r[1].trim()) return r[1]+(r[2]?'\n\n'+r[2]:'');
       return 'No explanation for this ayah in this tafsir.'; };
-    try{ const j=await tafLoad(key,s); if(my!==tfSeq) return; put('tfT', pick(j,a[1])); }
+    try{ const j=await tafLoad(key,s); if(my!==tfSeq) return; putRich('tfT', pick(j,a[1])); }
     catch(e){ if(my!==tfSeq) return; put('tfT','Could not load the tafsir. It needs the internet the first time; after that this surah is saved on the phone.'); }
     if(showAr){ try{ const j=await tafLoad(T[6],s); if(my!==tfSeq) return; put('tfA', pick(j,a[1])); }catch(e){ if(my===tfSeq) put('tfA','Could not load the Arabic original.'); } }
     tafIndex().then(m=>{ if(my!==tfSeq) return; const x=m[key]; const el=document.getElementById('tfS'); if(x && x.retrieved && el && sheetB.contains(el)) el.insertAdjacentText('beforeend',` Retrieved ${x.retrieved}.`); });
@@ -4473,7 +4480,7 @@ function histSheet(){
 async function sha(s){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function aboutSheet(){
   openSheet('Sources & verification', `
-  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.120.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
+  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.121.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
   <div class="card" style="padding:10px 12px;margin:8px 0"><b>${sL()==='ms'?'Penafian':'Disclaimer'}</b><p class="note" style="margin:4px 0 0">${sL()==='ms'?'Untuk kegunaan peribadi sahaja: percuma, tidak dijual dan tidak boleh digunakan secara komersial. Kandungan milik penerbit masing-masing (disenaraikan di bawah) dan dipaparkan tanpa diubah. Sirah, Sifat Solat dan Solat Jumaat ditulis untuk aplikasi ini daripada sumber yang dinamakan. Ini alat bantu belajar, bukan fatwa: rujuk ulama yang berkelayakan untuk hukum.':'For personal use only: free, not for sale, and not to be used commercially. The contents belong to their publishers (listed below) and are shown unchanged. The Sirah, Sifat Solat and Solat Jumaat are written for this app from the sources named in them. This is a study aid, not a fatwa: ask a qualified scholar for rulings.'}</p></div>
   <p id="integ" class="note">Checking the text in this copy of the app…</p>
   <ul class="src">
