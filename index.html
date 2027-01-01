@@ -1753,7 +1753,7 @@ function squeeze(pg){ for(const line of pg.children){ line.style.transform=''; l
 const QUL_FONTS='https://static-cdn.tarteel.ai/qul/fonts/quran_fonts';
 function fontUrl(set,p){ if(window.__fontUrl) return window.__fontUrl(set,p);
   if(set==='v4t') return p===328? `${QUL_FONTS}/v4-tajweed/woff/p328.woff?v=3.1` : `${QUL_FONTS}/v4-tajweed/woff2/p${p}.woff2?v=3.1`;
-  return `${QUL_FONTS}/v4/woff2/p${p}.woff2`; }
+  return p===161? `${QUL_FONTS}/v4/woff/p161.woff` : `${QUL_FONTS}/v4/woff2/p${p}.woff2`; }
 const fontState=new Map();
 function loadPageFont(set,p){ const key=set+p; if(fontState.has(key)) return fontState.get(key);
   const ff=new FontFace(`${set}p${p}`, `url("${fontUrl(set,p)}")`, {display:'block'});
