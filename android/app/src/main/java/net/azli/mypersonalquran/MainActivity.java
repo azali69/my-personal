@@ -105,6 +105,43 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** In-app Maktabah Syamilah reader: strictly fetches https://shamela.ws/book/<id>[/<page>] HTML for reading & translation. */
+    private WebResourceResponse shamelaPage(Uri u) {
+        Map<String, String> h = new HashMap<>();
+        h.put("Access-Control-Allow-Origin", "*");
+        h.put("Cache-Control", "max-age=86400");
+        try {
+            String path = u.getPath();
+            if (path == null || !path.matches("^/shamela-proxy/book/\\d+(/\\d+)?$")) {
+                return new WebResourceResponse("text/plain", "utf-8", 400, "Bad Request", h, new java.io.ByteArrayInputStream(new byte[0]));
+            }
+            String target = "https://shamela.ws" + path.substring("/shamela-proxy".length());
+            HttpURLConnection c = (HttpURLConnection) new URL(target).openConnection();
+            c.setInstanceFollowRedirects(true);
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(25000);
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) MyPersonalQuran/1.0");
+            int code = c.getResponseCode();
+            if (code != 200) {
+                c.disconnect();
+                return new WebResourceResponse("text/plain", "utf-8", code, "Error", h, new java.io.ByteArrayInputStream(new byte[0]));
+            }
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            try (InputStream in = c.getInputStream()) {
+                byte[] buf = new byte[16384];
+                int n, total = 0;
+                while ((n = in.read(buf)) > 0 && total < 1500000) {
+                    bos.write(buf, 0, n);
+                    total += n;
+                }
+            }
+            c.disconnect();
+            return new WebResourceResponse("text/html", "utf-8", 200, "OK", h, new java.io.ByteArrayInputStream(bos.toByteArray()));
+        } catch (Exception e) {
+            return new WebResourceResponse("text/plain", "utf-8", 502, "Fetch Failed", h, new java.io.ByteArrayInputStream(new byte[0]));
+        }
+    }
+
     private WebView web;
 
     /* Reciter player: registered with Android as a media player, so headset / Bluetooth / lock-screen buttons control it,
@@ -322,6 +359,8 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (QUL_HOST.equals(u.getHost()) && "GET".equals(request.getMethod())) return qulFont(u);
+                if (HOST.equals(u.getHost()) && "GET".equals(request.getMethod())
+                        && u.getPath() != null && u.getPath().startsWith("/shamela-proxy/book/")) return shamelaPage(u);
                 return loader.shouldInterceptRequest(u);
             }
 

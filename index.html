@@ -92,7 +92,11 @@ main.fit{padding-block:8px 76px}
 .mline>.sel::before{content:'';background:color-mix(in srgb,var(--accent) 22%,var(--bg))}
 .mline .num{margin-inline:.04em;vertical-align:0;font-size:1.25em}
 .spage+.spage{margin-top:18px;padding-top:10px;border-top:1px solid var(--line)}
-.num.hl{position:relative}.num.hl::after{content:"📖";position:absolute;top:-.95em;inset-inline-end:-.35em;font:normal .62em/1 "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;pointer-events:none}
+.num.hl,.num.asb,.gmk.hl,.gmk.asb{position:relative}
+.num.hl::after{content:"📖";position:absolute;top:-.95em;inset-inline-end:-.35em;font:normal .62em/1 "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;pointer-events:none;z-index:2}
+.num.asb::before{content:"📜";position:absolute;top:-.95em;inset-inline-start:-.35em;font:normal .62em/1 "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;pointer-events:none;z-index:2}
+.gmk.hl::after{content:"📖";position:absolute;top:-.22em;inset-inline-end:-.18em;font:normal .36em/1 "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;pointer-events:none;z-index:2}
+.gmk.asb::before{content:"📜";position:absolute;top:-.22em;inset-inline-start:-.18em;font:normal .36em/1 "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;pointer-events:none;z-index:2}
 .gmk{display:inline-block;border-radius:50%}
 .gmk.bm{background:color-mix(in srgb,var(--bmc) 30%,transparent);box-shadow:0 0 0 .05em var(--bmc)}
 .num.bm{color:var(--bmc);background:color-mix(in srgb,var(--bmc) 26%,transparent);border-radius:50%;box-shadow:0 0 0 .06em var(--bmc)}
@@ -603,6 +607,7 @@ a.tile{text-decoration:none;color:inherit}
 .ar-tr-bar button{font:inherit;font-size:12px;padding:3px 9px;border-radius:12px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:none;color:inherit;cursor:pointer}
 .ar-tr-bar button[aria-pressed="true"]{background:color-mix(in srgb,var(--gold) 28%,transparent);color:var(--gold-hi);font-weight:600}
 .ar-tr-txt{font-size:15px;line-height:1.65;white-space:pre-wrap}
+.kt-wr-badge{cursor:pointer;background:color-mix(in srgb,var(--gold) 22%,transparent);border-color:color-mix(in srgb,var(--gold) 70%,transparent);color:var(--gold-hi)}
 .sl-cp{margin:8px 0;line-height:1.5;font-size:14.5px}.sl-ref{color:var(--h-mute,#888);font-size:12.5px}.sl-src{display:inline-block;font-size:12.5px;color:var(--gold-hi);margin-top:2px}.sl-cp b{color:var(--gold-hi)}
 .sl-p b{color:var(--c);filter:brightness(1.35);font-size:13px}
 .ck-v{font-weight:700;padding:8px 12px;border-radius:10px;margin:6px 0;border:1px solid}
@@ -746,7 +751,7 @@ a.tile{text-decoration:none;color:inherit}
 <header class="top"><div class="top-in">
   <button class="ib" id="btnHome" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z"/></svg></button>
   <button class="ib" id="btnNav" aria-label="Surahs and pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.123</small></button>
+  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.124</small></button>
   <button class="ib" id="btnBlk" aria-label="Waqaf and ibtida' colours" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="5" rx="1.5" fill="currentColor" fill-opacity=".25"/><rect x="4" y="14" width="16" height="5" rx="1.5"/></svg></button>
   <button class="ib" id="btnBm" aria-label="Bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button>
   <button class="ib" id="btnSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -1433,7 +1438,7 @@ const tr=t=>{ if(APP_LANG!=='ms'||!t||t.length>700) return t; const k=t.trim(); 
   let v=I18N_MS[k]; if(v==null){ for(const [re,rep] of I18N_RX){ if(re.test(k)){ v=k.replace(re,rep); break; } } }
   return v==null||v===k ? t : t.replace(k,v); };
 /* Not translated: the Qur'an and its translations, hadith, tafsir, doa and dictionary texts, notes, the manual, lists of names. */
-const I18N_SKIP='script,style,svg,textarea,input,[contenteditable=true],[lang=ar],.arl,.np-paper,#manBody,.man,.kt-ar,.kt-tr,.kt-idn,.kt-en,.hd-ar,.hd-tr,.wbw,#navL,#ktKs,#duaList,#duaC,#mqL,#kmB,#hdBox,#srBody,#sirahE,.ar-tr-out,#asbT,[data-notr],main .ay,main .tr';
+const I18N_SKIP='script,style,svg,textarea,input,[contenteditable=true],[lang=ar],.arl,.np-paper,#manBody,.man,.kt-ar,.kt-tr,.kt-idn,.kt-en,.hd-ar,.hd-tr,.wbw,#navL,#ktKs,#duaList,#duaC,#mqL,#kmB,#hdBox,#srBody,#sirahE,.ar-tr-out,#asbT,#shAr,[data-notr],main .ay,main .tr';
 function i18nNode(n){ const p=n.parentElement; if(!p||p.closest(I18N_SKIP)) return; const v=tr(n.nodeValue); if(v!==n.nodeValue) n.nodeValue=v; }
 function i18nAttrs(e){ for(const a of ['placeholder','aria-label','title']){ const v=e.getAttribute&&e.getAttribute(a); if(v){ const w=tr(v); if(w!==v) e.setAttribute(a,w); } } }
 const I18N_SKIP_A=I18N_SKIP.replace('textarea,input,','');   /* placeholders of search boxes are translated */
@@ -1544,7 +1549,8 @@ let HL=null, HLD=null;
 function hlCls(g){ return HL&&HL.has(g)&&store.get('hlMark',true)?' hl':''; }
 setTimeout(async()=>{ try{ const d=await ktGet('../quran/hadlinks.json'); HLD=d; HL=new Set((d.t||[]).concat(Object.keys(d.a||{}).map(Number))); if(typeof renderReader==='function' && document.getElementById('home')?.hidden!==false) renderReader(); }catch(e){} },400);
 let ASB_IDX=null, ASB_SET=null;
-setTimeout(async()=>{ try{ const d=await dlGet('asbab','index.json',{wide:true,fresh:true}); if(d&&Array.isArray(d.g)){ ASB_IDX=d; ASB_SET=new Set(d.g); } }catch(e){} },500);
+function asbCls(g){ return ASB_SET&&ASB_SET.has(g)&&store.get('asbMark',true)?' asb':''; }
+setTimeout(async()=>{ try{ const d=await dlGet('asbab','index.json',{wide:true,fresh:true}); if(d&&Array.isArray(d.g)){ ASB_IDX=d; ASB_SET=new Set(d.g); if(typeof renderReader==='function' && document.getElementById('home')?.hidden!==false) renderReader(); } }catch(e){} },500);
 function bmAttr(g){ const b=st.bm[g]; return b? ` bm" style="--bmc:var(--bm${b.c})` : ''; }
 function applyLook(){
   const r=document.documentElement;
@@ -1684,7 +1690,7 @@ function buildRows(p){
     const a=A[g];
     if(a[1]===1){ h+=surahHeader(a[0]); }
     const t = st.lang==='ms'? a[6] : a[7];
-    h+=`<div class="row${ashade(g)}" data-g="${g}"><div class="arl">${a[2]}<span class="num${hlCls(g)}${bmAttr(g)}">${arNum(a[1])}</span></div>`+
+    h+=`<div class="row${ashade(g)}" data-g="${g}"><div class="arl">${a[2]}<span class="num${hlCls(g)}${asbCls(g)}${bmAttr(g)}">${arNum(a[1])}</span></div>`+
        (st.tl!=='off' ? `<div class="tl" lang="ar-Latn">${esc(tlText(g))}</div>` : '')+
        `<div class="tr" lang="${st.lang}">${esc(t)}</div>`+
        (st.lang==='en' && st.fn && a[8] ? `<div class="fn">${esc(a[8])}</div>`:'')+
@@ -1700,7 +1706,7 @@ function buildMushaf(g0,g1){
     const a=A[g];
     if(a[1]===1){ if(inP){h+='</p></div>';inP=false;} h+=surahHeader(a[0]); }
     if(!inP){ h+='<div class="mushaf"><p>'; inP=true; }
-    h+=`<span class="ay${ashade(g)}${st.sel===g?' sel':''}" data-g="${g}">${a[2]}<span class="num${hlCls(g)}${bmAttr(g)}">${arNum(a[1])}</span> </span>`;
+    h+=`<span class="ay${ashade(g)}${st.sel===g?' sel':''}" data-g="${g}">${a[2]}<span class="num${hlCls(g)}${asbCls(g)}${bmAttr(g)}">${arNum(a[1])}</span> </span>`;
   }
   if(inP) h+='</p></div>';
   return h;
@@ -1728,7 +1734,7 @@ function buildPage(p){
       const sc = wshade(g,w);
       if(i>0){ const both = sc && sc===pc && sameGroup(pg_,pw_,g,w); h+=`<span class="sp${both?sc:''}"></span>`; }
       const cls = sc + (st.sel===g?' sel':'');
-      if(x<0) h+=`<span class="mk${cls}" data-g="${g}" data-w="${w}"><span class="num${hlCls(g)}${bmAttr(g)}">${arNum(A[g][1])}</span></span>`;
+      if(x<0) h+=`<span class="mk${cls}" data-g="${g}" data-w="${w}"><span class="num${hlCls(g)}${asbCls(g)}${bmAttr(g)}">${arNum(A[g][1])}</span></span>`;
       else h+=`<span class="wd${cls}" data-g="${g}" data-w="${w}">${tok(g, x&255)}</span>`;
       pg_=g; pw_=w; pc=sc;
     });
@@ -1794,7 +1800,7 @@ function buildGlyph(p,set){
       const cls=sc+(st.sel===g?' sel':'');
       const isHizb = !end && w===0 && wt.length>1 && A[g][2].startsWith('۞');
       if(isHizb) h+=`<span class="hmk${cls}" data-g="${g}">${wt[0]}</span><span class="sp hsp${sc}"></span><span class="wd${cls}" data-g="${g}" data-w="${w}">${wt.slice(1)}</span>`;
-      else h+= end? `<span class="mk${cls}" data-g="${g}" data-w="${w}"><span class="gmk${bmAttr(g)}">${wt}</span></span>` : `<span class="wd${cls}" data-g="${g}" data-w="${w}">${wt}</span>`;
+      else h+= end? `<span class="mk${cls}" data-g="${g}" data-w="${w}"><span class="gmk${hlCls(g)}${asbCls(g)}${bmAttr(g)}">${wt}</span></span>` : `<span class="wd${cls}" data-g="${g}" data-w="${w}">${wt}</span>`;
       pg_=g; pw_=w; pc=sc; });
     h+='</div>';
   }
@@ -2072,7 +2078,10 @@ function setSheet(){
   <div class="label">Home and colours</div><div class="actions"><button id="openHomeSet">${ic('blk')}Home background, bottom bar colour, book cover</button></div>
   <div class="label">Tap a word twice: meaning and sound</div>${seg('wtap',[[false,'Off'],[true,'On']],store.get('wordTap',false))}
   <div class="label">Tap the sides of the page</div>${seg('sidetap',[[false,'Off'],[true,'On']],store.get('sideTap',true))}
-  <p class="note">On: a tap in the middle shows or hides the bars; a tap on the left or right edge turns the page (the left edge goes forward, as in a mushaf), or scrolls up and down in the continuous view. Double-tap the 📖 mark or a bookmark on an ayah number to open it. Off: every tap shows or hides the bars.</p>
+  <p class="note">On: a tap in the middle shows or hides the bars; a tap on the left or right edge turns the page (the left edge goes forward, as in a mushaf), or scrolls up and down in the continuous view. Double-tap 📖 (Hadith), 📜 (Asbab an-Nuzul), or a bookmark on an ayah number to open it. Off: every tap shows or hides the bars.</p>
+  <div class="label">Ayah signs on the Qur'an page</div>
+  <div class="row2" style="gap:8px;flex-wrap:wrap"><button class="pill" id="mkHl" aria-pressed="${store.get('hlMark',true)}">📖 Hadith: ${store.get('hlMark',true)?'On':'Off'}</button><button class="pill" id="mkAsb" aria-pressed="${store.get('asbMark',true)}">📜 Asbab an-Nuzul: ${store.get('asbMark',true)?'On':'Off'}</button></div>
+  <p class="note">Shows small symbols above the ayah number when an ayah has linked Hadith (📖) or Imam al-Wahidi's Asbab an-Nuzul (📜). Double-tap either symbol to open it directly.</p>
   <p class="note">Tapping once always shows or hides the bars. When this is On, tapping a word twice quickly shows its meaning word by word, with a button to hear it (in the text and translation views, tapping an ayah twice lists its words); tap twice again to close it.</p>
   <div class="label">Transliteration (in the translation view)</div>${seg('tl',[['off','Off'],['simple','Show']],st.tl)}
   <p class="note">Transliteration converts the writing system (letters) while keeping the original pronunciation. From Quran.com; needs the internet once.</p>
@@ -2082,6 +2091,12 @@ function setSheet(){
   ${micSettingsHtml()}
   <div class="label">Waqaf &amp; ibtida' blocks</div>${seg('blocks',MODES,st.blocks)}
   <p class="note" id="blkNote"></p>
+  <div class="label">Arabic Reader Translator (AI)</div>
+  <div class="card" style="padding:10px 12px;margin:4px 0 8px">
+   <p class="note" id="gemStat" style="margin:0 0 8px">${store.get('gemKey','')?'<b>✦ Active: Gemini AI</b> (much more accurate for classical Tafsir, Hadith &amp; Maktabah Syamilah).':'<b>Active: Google Translate</b> (free, no key). Add a free personal Gemini API key below for much more accurate classical Islamic Arabic translation.'}</p>
+   <div class="row2" style="gap:8px"><input class="field" id="gemKeyIn" type="password" autocomplete="off" placeholder="Gemini API key (AIza…)" value="${esc(store.get('gemKey',''))}" style="flex:1;min-width:0"><button class="pill primary" id="gemSave" style="flex:0 0 auto">Save &amp; Test</button>${store.get('gemKey','')?'<button class="pill" id="gemDel" style="flex:0 0 auto">Remove</button>':''}</div>
+   <p class="note" style="font-size:12px;margin:8px 0 0">Stored only on this device (never synced). <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free personal API key at Google AI Studio ›</a></p>
+  </div>
   <div class="label">Backup</div><div class="actions"><button id="openBackup">${ic('copy')}Back up or restore settings, bookmarks and notes</button></div>
   <div class="label">Help</div><div class="actions"><button id="openManual">${ic('info')}User Guide / Panduan Pengguna</button></div>
   <div class="label">More</div>
@@ -2103,6 +2118,22 @@ function setSheet(){
   mNote();
   segH('mushaf',v=>{ st.mushaf=v; mNote(); sizeLbl(); });
   segH('lang',v=>st.lang=v); segH('uiLang',v=>store.set('uiLang',v)); segH('tl',v=>{ st.tl=v; if(v!=='off') tlLoad(v); }); segH('wtap',v=>store.set('wordTap',v==='true')); segH('sidetap',v=>store.set('sideTap',v==='true')); segH('awake',v=>{ awakeRead=(v==='true'); store.set('awakeRead',awakeRead); awakeCheck(); }); sheetB.querySelector('#openHomeSet').onclick=homeSetSheet; sheetB.querySelector('#openManual').onclick=()=>{ closeSheet(); manualPanel(); }; sheetB.querySelector('#openBackup').onclick=backupSheet; segH('sname',v=>st.sname=v); segH('fn',v=>st.fn=(v==='true')); segH('blocks',v=>{ if(v!=='off') store.set('lastBlocks',v); st.blocks=v; note(); });
+  sheetB.querySelector('#mkHl').onclick=e=>{ const on=!store.get('hlMark',true); store.set('hlMark',on); e.currentTarget.setAttribute('aria-pressed',on); e.currentTarget.textContent='📖 Hadith: '+(on?'On':'Off'); rerender(); };
+  sheetB.querySelector('#mkAsb').onclick=e=>{ const on=!store.get('asbMark',true); store.set('asbMark',on); e.currentTarget.setAttribute('aria-pressed',on); e.currentTarget.textContent='📜 Asbab an-Nuzul: '+(on?'On':'Off'); rerender(); };
+  sheetB.querySelector('#gemSave').onclick=async()=>{
+    const inp=sheetB.querySelector('#gemKeyIn'), stat=sheetB.querySelector('#gemStat'), k=(inp?.value||'').trim();
+    if(!k){ store.set('gemKey',''); arTrMem.clear(); toast('Switched to Google Translate'); setSheet(); return; }
+    store.set('gemKey',k); arTrMem.clear();
+    if(stat) stat.textContent='Testing Gemini API key…';
+    try{
+      const r=await arTranslateGemini('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','ms',k);
+      if(stat) stat.innerHTML=`<b>✓ Gemini AI connected!</b> Test: "${esc(r.slice(0,80))}"`;
+      toast('Gemini AI Translator saved');
+    }catch(err){
+      if(stat) stat.innerHTML=`<b>Could not connect to Gemini:</b> ${esc(err.message||String(err))}. Check the key or internet; Google Translate will be used as fallback.`;
+    }
+  };
+  const gd=sheetB.querySelector('#gemDel'); if(gd) gd.onclick=()=>{ store.set('gemKey',''); arTrMem.clear(); toast('Gemini key removed'); setSheet(); };
   const sizeLbl=()=>{ document.getElementById('sizeL').textContent = `${st.size} px`;
     document.getElementById('flowWrap').style.display = st.mushaf==='text'?'':'none';
     document.getElementById('sizeN').textContent = 'Arabic in the translation view, Hafazan'+(st.mushaf==='text'?', Larger text':'')+', hadith, du\'a, Sirah and the dictionary. A fitted page always uses the largest size that fits your screen; turn the phone sideways for bigger letters.'; }; sizeLbl();
@@ -2306,8 +2337,8 @@ function hadithSheet(g){ let lang=store.get('hdLang', st.lang==='en'?'en':'id');
    which are 95-97% identical to al-Albani's rulings (his rulings as printed in those editions), so they are not independent. */
 const ktMem=new Map();
 async function ktGet(path){ if(ktMem.has(path)) return ktMem.get(path);
-  // a kept kitab, syarah, or shamela map file is re-downloaded when its version in books2.json changes
-  const pm=/^(\w+)\/([\w-]+)\.json$/.exec(path), sv=(pm&&ktBooks ? (pm[1]==='he'? ktHeV[pm[2]] : pm[1]==='shamela'? ktShV[pm[2]] : ktBooks.find(x=>x.id===pm[1])?.sections.find(x=>x.n===+pm[2])?.v) : '')||'';
+  // a kept kitab, syarah, shamela, or wurud map file is re-downloaded when its version in books2.json changes
+  const pm=/^(\w+)\/([\w-]+)\.json$/.exec(path), sv=(pm&&ktBooks ? (pm[1]==='he'? ktHeV[pm[2]] : pm[1]==='shamela'? ktShV[pm[2]] : pm[1]==='wurud'? ktWrV[pm[2]] : ktBooks.find(x=>x.id===pm[1])?.sections.find(x=>x.n===+pm[2])?.v) : '')||'';
   // the book lists, Sirah, Sifat Solat, Jumaat, the khutbah and the Kamus are small or change: fetched fresh when online
   const j=await dlGet('kutub',path,{v:sv,wide:true,fresh:/^(books2?\.json$|\.\.\/)/.test(path)}); ktMem.set(path,j); return j; }
 const KT_GR={tir:'at-Tirmidhi',alb:'al-Albani',arn:"Shu'ayb al-Arna'ut",zub:"Zubair 'Ali Za'i",hil:'Salim al-Hilali'};
@@ -2345,8 +2376,8 @@ function ktGradeCls(s){ s=String(s).toLowerCase();
   if(/sahih|صحيح/.test(s)) return 'ok';
   if(/hasan|حسن/.test(s)) return 'hasan';
   return ''; }
-let ktBooks=null, ktHeV={}, ktShV={};
-function ktApplyBooks(bj){ if(bj&&bj.books){ ktBooks=bj.books; ktHeV=bj.he||{}; ktShV=bj.shamela||{}; } }
+let ktBooks=null, ktHeV={}, ktShV={}, ktWrV={};
+function ktApplyBooks(bj){ if(bj&&bj.books){ ktBooks=bj.books; ktHeV=bj.he||{}; ktShV=bj.shamela||{}; ktWrV=bj.wurud||{}; } }
 const ktSecName=(s,plain)=>{ const v=(s.n?s.n+'. ':'')+s.en; return plain? v : esc(v); };
 /* What to show, ticked like boxes: any of Arabic, Bahasa Indonesia, English (at least one). */
 const KT_SHOW=[['ar','AR','Arabic'],['id','BI','Bahasa Indonesia'],['en','ENG','English'],['sn','SANAD','Chain of narrators (sanad)']];
@@ -2364,10 +2395,11 @@ async function ktPanel(){ const b=openPanel('kt','Hadith',`<p class="note">Loadi
    ${ktShowHtml()}
    <div id="ktTop"></div>
    <div style="margin-top:12px">${ktBooks.map(k=>`<button class="tile wide" data-b="${k.id}" style="width:100%;text-align:left;margin-bottom:8px;min-height:0;padding:12px 14px"><span style="flex:1"><b>${esc(k.en)}</b><br><small>${k.count.toLocaleString()} hadith · ${k.sections.length} kitab</small>${ULAMA_D[k.id]?`<br><small class="wf">${esc(wafTxt(k.id))}</small>`:''}<small></span><span class="ar" style="font-size:22px">${esc(k.ar)}</span></button>`).join('')}</div>
-   <div class="label" style="margin-top:14px">Asbab Wurud al-Hadith · Maktabah Syamilah</div>
+   <div class="label" style="margin-top:14px">📜 Asbab Wurud al-Hadith · Maktabah Syamilah</div>
+   <p class="note" style="margin:0 0 8px">Hadiths matched in either classical book below display a <b>📜 Asbab al-Wurud</b> badge directly on their card.</p>
    <div class="sr-links" style="margin-bottom:10px">
-    <a class="sr-link" href="https://shamela.ws/book/976" target="_blank" rel="noopener"><b>Al-Luma' fi Asbab Wurud al-Hadith ›</b><small>Imam Jalaluddin as-Suyuti (d. 911 H) · اللمع في أسباب ورود الحديث · shamela.ws/book/976</small></a>
-    <a class="sr-link" href="https://shamela.ws/book/6000" target="_blank" rel="noopener"><b>Al-Bayan wat-Ta'rif fi Asbab Wurud al-Hadith ›</b><small>Ibn Hamzah al-Husayni (d. 1120 H) · البيان والتعريف · shamela.ws/book/6000</small></a>
+    <button class="sr-link" data-shbk="976:30:Al-Luma' (Imam as-Suyuti)"><b>📜 Al-Luma' fi Asbab Wurud al-Hadith ›</b><small>Imam Jalaluddin as-Suyuti (d. 911 H) · اللمع في أسباب ورود الحديث · shamela.ws/book/976</small></button>
+    <button class="sr-link" data-shbk="6000:3:Al-Bayan wat-Ta'rif (Ibn Hamzah)"><b>📜 Al-Bayan wat-Ta'rif fi Asbab Wurud al-Hadith ›</b><small>Ibn Hamzah al-Husayni (d. 1120 H) · البيان والتعريف · shamela.ws/book/6000</small></button>
     <button class="sr-link" id="ktArTr"><b>Arabic Reader Translator (BM / EN / BI) ›</b><small>Paste or type any Arabic hadith, syarah or Syamilah passage to translate in-app</small></button>
    </div>
    <p class="note" style="font-size:12px">Arabic, English and Indonesian texts from the Hadith API by fawazahmed0 (public domain); Shama'il from Sunnah.com; Musnad Imam Ahmad Arabic and Bahasa Indonesia from irsyadulibad/hadits-database (MIT), English Ch. 1–7 from Sunnah.com, and Shu'ayb al-Arna'ut gradings via OpenITI. Gradings: al-Albani, Shu'ayb al-Arna'ut, Zubair 'Ali Za'i, at-Tirmidhi's own verdict, and Salim al-Hilali for the Muwatta.</p>`;
@@ -2375,7 +2407,11 @@ async function ktPanel(){ const b=openPanel('kt','Hadith',`<p class="note">Loadi
   pinHead(b,[b.querySelector('.kt-ttl'),b.querySelector('#ktAllF'),b.querySelector('.kt-show')]);
   b.closest('.panel').querySelector('#ktAllF').onsubmit=ev=>{ ev.preventDefault(); const q=b.closest('.panel').querySelector('#ktAllQ').value.trim(); if(q.length<2){ toast('Type at least two letters'); return; } ktSearchAll(q); };
   ktDrawTop();
-  b.onclick=e=>{ if(e.target.closest('#ktArTr')){ arTrSheet('','Arabic Reader Translator'); return; } const t=e.target.closest('[data-b]'); if(t) ktBook(t.dataset.b); }; }
+  b.onclick=e=>{
+    if(e.target.closest('#ktArTr')){ arTrSheet('','Arabic Reader Translator'); return; }
+    const sb=e.target.closest('[data-shbk]');
+    if(sb){ const [bid,pg,...rest]=sb.dataset.shbk.split(':'); shOpenPage(`https://shamela.ws/book/${bid}/${pg}`,rest.join(':')); return; }
+    const t=e.target.closest('[data-b]'); if(t) ktBook(t.dataset.b); }; }
 /* Bookmarks at the top of a page, laid out as on the Hadith page everywhere (Azli, 17 Oct 2026): count, Show tick, All,
    colour filter, then the list. items: [{key,c,t,label,note}], newest first. pre names the stored Show/filter settings. */
 function bmTopHtml(pre,items,ms){ if(!items.length) return ''; const f=store.get(pre+'BmF',''), on=store.get(pre+'BmOn',false), list=items.filter(x=>!f||x.c===f);
@@ -2453,6 +2489,24 @@ function ktRelHtml(id,n){ const R=ktRel[id];
   if(!R){ if(!ktRelWait[id]){ ktRelWait[id]=ktGet('rel2/'+id+'.json').then(j=>{ ktRel[id]=j; document.querySelectorAll(`.kt-rel[data-relk="${id}"]`).forEach(el=>el.innerHTML=ktRelHtml(id,+el.dataset.reln)); }).catch(()=>{ ktRelWait[id]=null; }); } return ''; }
   const L=R[n]; if(!L||!L.length||!ktBooks) return '';
   return `<div class="kt-rel-h">Also in</div>${L.map(([bi,m,p,sn])=>{ const b=ktBooks[bi]; return b?`<button class="kt-relb" data-rel="${b.id}:${m}:${p}:${sn||''}">${esc(KT_SHORT[b.id]||b.en)} ${ktN(b.id,m)}${p<75?' <small>(close wording)</small>':''}</button>`:''; }).join('')}`; }
+/* ---- Per-hadith Asbab Wurud al-Hadith index (kutub/wurud/<book>.json -> Shamela 976 & 6000) ---- */
+const ktWr={}, ktWrWait={};
+function ktWrGet(id,n){ const W=ktWr[id]; return (W && W[String(n)]) || null; }
+function ktWrHtml(id,n){
+  const W=ktWr[id];
+  if(!W){
+    if(!ktWrWait[id]){
+      ktWrWait[id]=ktGet('wurud/'+id+'.json').then(j=>{
+        ktWr[id]=(j&&j.m)||{};
+        document.querySelectorAll(`.kt-wr-slot[data-wrk="${id}"]`).forEach(el=>{ el.innerHTML=ktWrHtml(id,+el.dataset.wrn); });
+      }).catch(()=>{ ktWrWait[id]=null; });
+    }
+    return '';
+  }
+  const L=W[String(n)]; if(!L||!L.length) return '';
+  const lbl=L.map(([b,p])=>(b===976?"Al-Luma'":"Al-Bayan")+' p.'+p).join(' · ');
+  return `<div class="kt-gs" style="margin:4px 0 2px"><button type="button" class="kt-g kt-wr-badge" data-ext="wr:${n}"><b>📜 Asbab al-Wurud</b> <small>${esc(lbl)} ›</small></button></div>`;
+}
 async function ktRelSheet(id,n,p,fromId,fromN,sn){ const k=(ktBooks||[]).find(x=>x.id===id); if(!k) return; const s=(sn!=null&&k.sections.find(x=>x.n===sn))||ktSecOf(k,n);
   openSheet(`${k.en} ${ktN(k.id,n)}`,'<p class="note">Loading…</p>');
   let h=null; try{ const j=await ktGet(`${id}/${s.n}.json`); h=j.h.find(x=>x[0]===n); }catch(e){}
@@ -2865,7 +2919,7 @@ function ktCard(k,h,show,extra,sn,q){ const [n,ref,ar0,en0,idn0,gr]=h, cut=h[7]|
     : (k.id==='bukhari'||k.id==='muslim')? '' : '<div class="kt-gs"><span class="kt-g"><small>No grading in the source for this hadith</small></span></div>';
   return `<div class="card kt-card" id="kt-${n}" data-n="${n}">
    <div class="kt-ref"><span class="kt-name"><b>${esc(k.en)} ${ktN(k.id,n)}</b>${k.id==='muslim'&&ktN(k.id,n)!==String(n)?`<small>no. ${n} in this list</small>`:''}${ref&&sn!=null?`<small>Kitab ${sn} · in-book no. ${ref}</small>`:''}</span>${(()=>{ const bm=ktBmGet(k.id,n), nt=noteGet(`h:${k.id}:${n}`); return `<button class="ib kt-btn" data-bm="${n}" aria-label="Bookmark"${bm?` style="color:var(--bm${bm.c})"`:''}><svg viewBox="0 0 24 24" fill="${bm?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button><button class="ib kt-btn${nt?' on':''}" data-note="${n}" aria-label="Note">${ic('note')}</button>`; })()}<button class="ib kt-copy" data-link="${n}" aria-label="Copy link">${ic('link')}</button><button class="ib kt-copy" data-copy="${n}" aria-label="Copy">${ic('copy')}</button></div>
-   ${extra||''}${grades}${byLine}
+   ${extra||''}${grades}<div class="kt-wr-slot" data-wrk="${k.id}" data-wrn="${n}">${ktWrHtml(k.id,n)}</div>${byLine}
    ${show.has('ar')&&!ar?'<p class="note" style="margin:4px 0">No Arabic text in the source for this hadith.</p>':''}${show.has('ar')&&ar?`<div class="kt-ar" dir="rtl" lang="ar">${ktMarked(ar,q,dA)}</div>${arTrWidgetHtml('.kt-ar','margin:4px 0 6px')}${h[6]?'<p class="note" style="margin:2px 0 6px">One letter of this Arabic text is damaged in the source and could not be confirmed from a second copy; it is shown as …</p>':''}`:''}
    ${noEn?`<p class="note" style="margin:4px 0">No English translation in the source for this hadith${show.has('id')||!idn?'.':'; Indonesian shown.'}</p>`:''}${noId?`<p class="note" style="margin:4px 0">No Indonesian translation in the source for this hadith${show.has('en')||!en?'.':'; English shown.'}</p>`:''}
    ${tr.filter(([,v])=>v).map(([l,v,d])=>`${l?`<div class="label" style="margin:8px 0 2px">${l}</div>`:''}<div class="kt-tr" dir="auto">${ktMarked(v,q,d)}</div>`).join('')}
@@ -2874,9 +2928,89 @@ function ktCard(k,h,show,extra,sn,q){ const [n,ref,ar0,en0,idn0,gr]=h, cut=h[7]|
    <div class="kt-rel" data-relk="${k.id}" data-reln="${n}">${ktRelHtml(k.id,n)}</div>
    ${(()=>{ const nt=noteGet(`h:${k.id}:${n}`); return nt?`<div class="kt-note" data-note="${n}" dir="auto">${esc(nt.t)}</div>`:''; })()}
   </div>`; }
-/* Direct exact-page Maktabah Syamilah links (kutub/shamela/<book>.json) with graceful fallback to shamela.ws/search.
+/* Direct exact-page Maktabah Syamilah links (kutub/shamela/<book>.json) with in-app reader + translator on Android & Windows.
    Dorar.net searches by the opening matn words directly and shows scholars' gradings and commentary. */
 function extOpenUrl(u){ try{ goingAway(); }catch(e){} const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+function shCanReadInApp(){ return IS_ANDROID_APP || typeof window.__mpqFetchShamela==='function'; }
+async function shFetchHtml(url){
+  const m=/^https:\/\/shamela\.ws\/book\/(\d+(?:\/\d+)?)$/.exec(String(url||'').trim());
+  if(!m) throw new Error('Invalid Shamela URL');
+  if(typeof window.__mpqFetchShamela==='function') return await window.__mpqFetchShamela(url);
+  if(IS_ANDROID_APP){
+    const r=await fetch('https://appassets.androidplatform.net/shamela-proxy/book/'+m[1]);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.text();
+  }
+  throw new Error('In-app fetch unavailable');
+}
+function shParsePage(html,bid,pg){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const title=(doc.querySelector('h1')?.textContent||doc.title||'Maktabah Syamilah').replace(/\s*-\s*المكتبة الشاملة.*/,'').trim();
+  const nass=doc.querySelector('.nass');
+  let body='', foot='';
+  if(nass){
+    const cl=nass.cloneNode(true);
+    const hms=[...cl.querySelectorAll('.hamesh')];
+    if(hms.length){ foot=hms.map(x=>x.textContent.trim()).filter(Boolean).join('\n'); hms.forEach(x=>x.remove()); }
+    cl.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));
+    cl.querySelectorAll('p,div,h1,h2,h3,h4').forEach(p=>p.append('\n\n'));
+    body=(cl.textContent||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  const hasNext=!!doc.querySelector(`a[href*="/book/${bid}/${pg+1}"]`);
+  return {title,body,foot,hasNext};
+}
+const shPageMem=new Map();
+function shamelaReaderSheet(url,label){
+  const m=/^https:\/\/shamela\.ws\/book\/(\d+)(?:\/(\d+))?$/.exec(String(url||'').trim());
+  if(!m){ extOpenUrl(url); return; }
+  const bid=+m[1]; let pg=+(m[2]||1), seq=0;
+  const draw=async()=>{
+    const my=++seq, curUrl=`https://shamela.ws/book/${bid}/${pg}`;
+    openSheet(`${label||'Maktabah Syamilah'} · p.${pg}`, `
+     <div id="shHead" class="note" style="margin-top:0">Loading page ${pg} from shamela.ws…</div>
+     <div id="shAr" data-notr dir="rtl" lang="ar" style="font-family:var(--ar),serif;font-size:calc(var(--arsize) * 0.679);line-height:1.95;white-space:pre-wrap;margin-top:8px"></div>
+     <div id="shTrBox"></div>
+     <div id="shFoot"></div>
+     <div class="row2" style="margin-top:14px;flex-wrap:wrap;gap:8px">
+      <button class="pill" id="shPrev" ${pg<=1?'disabled':''}>‹ Prev page</button>
+      <button class="pill" id="shNext">Next page ›</button>
+      <a class="pill" href="${esc(curUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Open on shamela.ws ›</a>
+     </div>`);
+    sheetB.querySelector('#shPrev').onclick=()=>{ if(pg>1){ pg--; draw(); } };
+    sheetB.querySelector('#shNext').onclick=()=>{ pg++; draw(); };
+    try{
+      let parsed=shPageMem.get(curUrl);
+      if(!parsed){
+        const html=await shFetchHtml(curUrl);
+        parsed=shParsePage(html,bid,pg);
+        if(parsed.body) shPageMem.set(curUrl,parsed);
+      }
+      if(my!==seq) return;
+      const hd=document.getElementById('shHead'), ar=document.getElementById('shAr'), tb=document.getElementById('shTrBox'), ft=document.getElementById('shFoot'), nx=document.getElementById('shNext');
+      if(!ar||!sheetB.contains(ar)) return;
+      if(hd) hd.innerHTML=`<b>${esc(parsed.title||label||'Maktabah Syamilah')}</b> · shamela.ws/book/${bid}/${pg}`;
+      if(!parsed.body){
+        ar.dir='auto'; ar.style.fontFamily='var(--ui)'; ar.style.fontSize='15px';
+        ar.textContent='No text on this page. Try Next page or tap "Open on shamela.ws ›" below.';
+        if(tb) tb.innerHTML='';
+      } else {
+        ar.textContent=parsed.body;
+        if(tb) tb.innerHTML=arTrWidgetHtml('#shAr','margin-top:8px');
+      }
+      if(ft) ft.innerHTML=parsed.foot?`<details style="margin-top:10px"><summary>Footnotes (حاشية)</summary><div dir="rtl" lang="ar" style="font-family:var(--ar),serif;font-size:15px;line-height:1.8;white-space:pre-wrap;margin-top:6px">${esc(parsed.foot)}</div></details>`:'';
+      if(nx && !parsed.hasNext && pg>1) nx.disabled=true;
+    }catch(e){
+      if(my!==seq) return;
+      const hd=document.getElementById('shHead');
+      if(hd&&sheetB.contains(hd)) hd.innerHTML=`Could not load page in-app (${esc(e.message||'offline')}). Tap <b>Open on shamela.ws ›</b> below to view in your browser.`;
+    }
+  };
+  draw();
+}
+function shOpenPage(url,label){
+  if(shCanReadInApp() && /^https:\/\/shamela\.ws\/book\/\d+(?:\/\d+)?$/.test(String(url||''))){ shamelaReaderSheet(url,label); return; }
+  extOpenUrl(url);
+}
 function shPreload(bid){
   if(!bid) return;
   if(bid==='muslim' && !KT_STD) ktGet('muslim/std.json').then(d=>{ if(d&&d.n) KT_STD=d.n; }).catch(()=>{});
@@ -2899,11 +3033,16 @@ function shUrlFromMap(m,bid,num,kind){
   const pg=(kind==='syarah'?m.fp:m.p)?.[k];
   return (bookId && pg) ? `https://shamela.ws/book/${bookId}/${pg}` : '';
 }
+function shLabel(bid,kind){
+  if(kind==='syarah') return bid==='bukhari'?'Fath al-Bari':bid==='muslim'?'Syarah an-Nawawi':'Syarah (Syamilah)';
+  return (KT_SHORT[bid]||bid||'Maktabah Syamilah');
+}
 function shOpen(bid,num,kind,words){
+  const lbl=shLabel(bid,kind);
   const mem=bid && ktMem.get('shamela/'+bid+'.json');
   if(mem && (bid!=='muslim' || KT_STD)){
     const u=shUrlFromMap(mem,bid,num,kind);
-    if(u){ extOpenUrl(u); return; }
+    if(u){ shOpenPage(u,lbl); return; }
   }
   if(bid){
     (async()=>{
@@ -2911,7 +3050,7 @@ function shOpen(bid,num,kind,words){
         if(bid==='muslim' && !KT_STD){ const d=await ktGet('muslim/std.json'); KT_STD=(d&&d.n)||null; }
         const m=await ktGet('shamela/'+bid+'.json');
         const u=shUrlFromMap(m,bid,num,kind);
-        if(u){ extOpenUrl(u); return; }
+        if(u){ shOpenPage(u,lbl); return; }
       }catch(e){}
       if(words){ putClipboard(words); shamelaHelp(words,()=>extOpenUrl('https://shamela.ws/search')); }
       else extOpenUrl('https://shamela.ws/search');
@@ -2922,19 +3061,20 @@ function shOpen(bid,num,kind,words){
   putClipboard(words); shamelaHelp(words,()=>extOpenUrl('https://shamela.ws/search'));
 }
 function shOpenStd(bid,stdNum,kind){
-  const k=String(stdNum||'').replace(/[^\d].*/,'');
+  const k=String(stdNum||'').replace(/[^\d].*/,''), lbl=shLabel(bid,kind);
   if(!bid||!k){ extOpenUrl('https://shamela.ws/search'); return; }
   const tryOpen=m=>{ const bookId=kind==='syarah'?m.f:m.b, pg=(kind==='syarah'?m.fp:m.p)?.[k]; return (bookId&&pg)?`https://shamela.ws/book/${bookId}/${pg}`:''; };
   const mem=ktMem.get('shamela/'+bid+'.json');
-  if(mem){ const u=tryOpen(mem); if(u){ extOpenUrl(u); return; } }
+  if(mem){ const u=tryOpen(mem); if(u){ shOpenPage(u,lbl); return; } }
   (async()=>{
-    try{ const m=await ktGet('shamela/'+bid+'.json'); const u=tryOpen(m); if(u){ extOpenUrl(u); return; } }catch(e){}
+    try{ const m=await ktGet('shamela/'+bid+'.json'); const u=tryOpen(m); if(u){ shOpenPage(u,lbl); return; } }catch(e){}
     extOpenUrl('https://shamela.ws/search');
   })();
 }
-/* ---- Universal Arabic Reader Translator (inline across all Arabic readers + standalone paste/translate sheet) ---- */
+/* ---- Universal Arabic Reader Translator (Gemini AI BYOK + Google Translate fallback) ---- */
 const arTrMem=new Map();
 const AR_TR_LANGS=[['ms','BM'],['en','ENG'],['id','BI']];
+const AR_TR_NAMES={ms:'Bahasa Melayu',en:'English',id:'Bahasa Indonesia'};
 function arTrDefLang(){ const v=store.get('arTrLang',''); if(v==='ms'||v==='en'||v==='id') return v; return st.lang==='en'?'en':'ms'; }
 function arTrChunk(text,max=1200){
   const paras=String(text||'').trim().split(/\n+/), out=[];
@@ -2950,19 +3090,56 @@ function arTrChunk(text,max=1200){
   }
   return out;
 }
-async function arTranslate(text,tl){
-  const clean=String(text||'').trim(); if(!clean) return '';
-  const key=tl+'|'+clean; if(arTrMem.has(key)) return arTrMem.get(key);
-  const chunks=arTrChunk(clean,1200), res=[];
+async function arTranslateGemini(text,tl,apiKey){
+  const key=(apiKey||store.get('gemKey','')||'').trim();
+  if(!key) throw new Error('No Gemini API key');
+  const target=AR_TR_NAMES[tl]||'Bahasa Melayu';
+  const prompt=`Translate the following classical Arabic Islamic text (Qur'an tafsir, hadith, asbab al-nuzul, or classical commentary) faithfully and accurately into ${target}. Preserve Qur'anic verse meanings accurately, keep chains of narration (isnad) clear and natural, use proper Islamic terminology, preserve paragraph breaks, and output ONLY the translation with no preamble or extra notes.\n\n${text}`;
+  let lastErr=null;
+  for(const model of ['gemini-2.5-flash','gemini-2.5-flash-lite']){
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.15}})
+      });
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){ lastErr=new Error(j?.error?.message||('HTTP '+r.status)); if(r.status===429||r.status===503||r.status===404) continue; throw lastErr; }
+      const out=(j?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+      if(out) return out;
+      lastErr=new Error('Empty Gemini response');
+    }catch(e){ lastErr=e; }
+  }
+  throw lastErr||new Error('Gemini failed');
+}
+async function arTranslateGoogle(text,tl){
+  const chunks=arTrChunk(text,280), res=[];
   for(const ch of chunks){
     const u='https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl='+encodeURIComponent(tl)+'&dt=t&q='+encodeURIComponent(ch);
     const r=await fetch(u); if(!r.ok) throw new Error('HTTP '+r.status);
     const j=await r.json();
     res.push((Array.isArray(j)&&Array.isArray(j[0])) ? j[0].map(x=>x&&x[0]?x[0]:'').join('') : '');
   }
-  const out=res.join('\n\n').trim();
-  if(out) arTrMem.set(key,out);
-  return out;
+  return res.join('\n\n').trim();
+}
+async function arTranslate(text,tl){
+  const clean=String(text||'').trim(); if(!clean) return {text:'',engine:'google'};
+  const hasGem=!!(store.get('gemKey','')||'').trim();
+  const key=(hasGem?'gem':'gg')+'|'+tl+'|'+clean;
+  if(arTrMem.has(key)) return arTrMem.get(key);
+  let fallbackErr='';
+  if(hasGem){
+    try{
+      const chunks=arTrChunk(clean,4500), parts=[];
+      for(const ch of chunks) parts.push(await arTranslateGemini(ch,tl));
+      const res={text:parts.join('\n\n').trim(),engine:'gemini'};
+      if(res.text) arTrMem.set(key,res);
+      return res;
+    }catch(e){ fallbackErr=e.message||String(e); }
+  }
+  const out=await arTranslateGoogle(clean,tl);
+  const res={text:out,engine:'google',fallbackErr};
+  if(out && !fallbackErr) arTrMem.set(key,res);
+  return res;
 }
 function arTrWidgetHtml(srcSel,extraStyle){
   return `<div class="ar-tr-wrap" data-artr-src="${esc(srcSel||'')}"${extraStyle?` style="${extraStyle}"`:''}><button type="button" class="kt-xl ar-tr-btn" data-artr>${ic('tr')}Translate Arabic</button><div class="ar-tr-out" data-notr hidden></div></div>`;
@@ -2981,12 +3158,16 @@ async function arTrRunBox(wrap,tl){
   if(!txt){ out.hidden=false; out.innerHTML='<p class="note" style="margin:0">No Arabic text to translate.</p>'; return; }
   const seq=(+out.dataset.seq||0)+1; out.dataset.seq=seq;
   out.hidden=false;
+  const hasGem=!!(store.get('gemKey','')||'').trim();
   const bar=`<div class="ar-tr-bar">${AR_TR_LANGS.map(([c,lb])=>`<button type="button" data-artr-l="${c}" aria-pressed="${c===tl}">${lb}</button>`).join('')}<button type="button" data-artr-open="${tl}" style="margin-left:auto">Google Translate ›</button><button type="button" data-artr-cp>Copy</button></div>`;
-  out.innerHTML=bar+'<p class="note" style="margin:0">Translating Arabic…</p>';
+  out.innerHTML=bar+`<p class="note" style="margin:0">${hasGem?'Translating with ✦ Gemini AI…':'Translating Arabic…'}</p>`;
   try{
-    const translated=await arTranslate(txt,tl);
+    const res=await arTranslate(txt,tl);
     if(+out.dataset.seq!==seq) return;
-    out.innerHTML=bar+`<div class="ar-tr-txt" dir="auto">${esc(translated||'No translation returned.')}</div><p class="note" style="font-size:11.5px;margin:8px 0 0">Machine translation (Google Translate) for reading aid — verify rulings against the Arabic or a scholar.</p>`;
+    const foot=res.engine==='gemini'
+      ? '✦ Translated by Gemini AI (classical Arabic mode) — verify rulings against the Arabic or a scholar.'
+      : `${res.fallbackErr?`Gemini fallback (${esc(res.fallbackErr)}) · `:''}Google Translate reading aid — <button type="button" data-artr-set style="background:none;border:0;padding:0;color:var(--gold-hi);text-decoration:underline;font:inherit;cursor:pointer">switch to Gemini AI in Settings</button> for higher classical Arabic accuracy.`;
+    out.innerHTML=bar+`<div class="ar-tr-txt" dir="auto">${esc(res.text||'No translation returned.')}</div><p class="note" style="font-size:11.5px;margin:8px 0 0">${foot}</p>`;
   }catch(e){
     if(+out.dataset.seq!==seq) return;
     out.innerHTML=bar+'<p class="note" style="margin:0">Could not translate inline (offline or connection blocked). Tap <b>Google Translate ›</b> or <b>Copy</b> above.</p>';
@@ -3027,29 +3208,32 @@ if(!window.__arTrBound){
       if(txt){ putClipboard(txt); toast('Arabic copied'); }
       return;
     }
+    const sb=e.target.closest('[data-artr-set]');
+    if(sb){ e.stopPropagation(); setSheet(); return; }
   });
 }
 function arTrSheet(initialText,title){
   let tl=arTrDefLang();
+  const hasGem=!!(store.get('gemKey','')||'').trim();
   openSheet(title||'Arabic Reader Translator', `
-   <div class="seg" id="atL" style="margin-top:0">${AR_TR_LANGS.map(([c,lb])=>`<button data-l="${c}" aria-pressed="${c===tl}">${c==='ms'?'Bahasa Melayu':c==='en'?'English':'Bahasa Indonesia'}</button>`).join('')}</div>
+   <div class="seg" id="atL" style="margin-top:0">${AR_TR_LANGS.map(([c,lb])=>`<button data-l="${c}" aria-pressed="${c===tl}">${AR_TR_NAMES[c]}</button>`).join('')}</div>
    <div class="label" style="margin-top:10px">Arabic text</div>
    <textarea class="field" id="atIn" dir="rtl" lang="ar" rows="4" style="width:100%;font-family:var(--ar),serif;font-size:20px;line-height:1.8" placeholder="الصق النص العربي هنا…">${esc(initialText||'')}</textarea>
    <div class="row2" style="margin-top:8px;gap:8px;flex-wrap:wrap">
-    <button class="pill primary" id="atGo">${ic('tr')}Translate</button>
+    <button class="pill primary" id="atGo">${ic('tr')}Translate${hasGem?' (✦ Gemini AI)':''}</button>
     <button class="pill" id="atExt">Google Translate ›</button>
     <button class="pill" id="atClr">Clear</button>
    </div>
    <div id="atOut" class="ar-tr-out" data-notr style="margin-top:12px" hidden></div>
-   <p class="note" style="font-size:12px;margin-top:12px">Machine translation (Google Translate) for reading aid — works with any Arabic passage (Tafsir, Asbab al-Nuzul, Hadith, Syarah, or text copied from Maktabah Syamilah). Verify rulings against the Arabic or a scholar.</p>`);
+   <p class="note" style="font-size:12px;margin-top:12px">${hasGem?'Using <b>✦ Gemini AI</b> (configured in Settings).':'Using <b>Google Translate</b>. Add a free Gemini API key in <b>Settings → Arabic Reader Translator</b> for much higher classical Arabic accuracy.'} Verify rulings against the Arabic or a scholar.</p>`);
   const run=async()=>{
     const txt=(sheetB.querySelector('#atIn')?.value||'').trim(), out=sheetB.querySelector('#atOut');
     if(!out) return;
     if(!txt){ toast('Enter or paste Arabic text'); return; }
-    out.hidden=false; out.innerHTML='<p class="note" style="margin:0">Translating…</p>';
+    out.hidden=false; out.innerHTML=`<p class="note" style="margin:0">${hasGem?'Translating with ✦ Gemini AI…':'Translating…'}</p>`;
     try{
       const res=await arTranslate(txt,tl);
-      out.innerHTML=`<div class="ar-tr-txt" dir="auto">${esc(res||'No translation returned.')}</div>`;
+      out.innerHTML=`<div class="ar-tr-txt" dir="auto">${esc(res.text||'No translation returned.')}</div><p class="note" style="font-size:11.5px;margin:8px 0 0">${res.engine==='gemini'?'✦ Gemini AI':'Google Translate'}</p>`;
     }catch(e){
       out.innerHTML='<p class="note" style="margin:0">Could not translate inline (offline or connection blocked). Tap <b>Google Translate ›</b> above.</p>';
     }
@@ -3060,23 +3244,33 @@ function arTrSheet(initialText,title){
   sheetB.querySelector('#atExt').onclick=()=>{ const txt=(sheetB.querySelector('#atIn')?.value||'').trim(); extOpenUrl('https://translate.google.com/?sl=ar&tl='+encodeURIComponent(tl)+'&text='+encodeURIComponent(txt.slice(0,4500))); };
   if((initialText||'').trim()) run();
 }
-/* ---- Asbab Wurud al-Hadith (Maktabah Syamilah reference books) ---- */
-function wurudSheet(words){
+/* ---- Asbab Wurud al-Hadith (Maktabah Syamilah direct matched pages + reference books) ---- */
+function wurudSheet(words,entries){
   if(words) putClipboard(words);
+  const matchedHtml=(entries&&entries.length)?`
+   <div class="label" style="margin-top:0">📜 Direct matched page${entries.length>1?'s':''} for this hadith</div>
+   <div class="sr-links" style="margin-bottom:10px">${entries.map(([bid,pg])=>{
+     const nm=bid===976?"Al-Luma' fi Asbab Wurud al-Hadith (Imam as-Suyuti)":"Al-Bayan wat-Ta'rif (Ibn Hamzah al-Husayni)";
+     const ar=bid===976?'اللمع في أسباب ورود الحديث':'البيان والتعريف في أسباب ورود الحديث';
+     return `<button class="sr-link" data-wrsh="https://shamela.ws/book/${bid}/${pg}|${esc(bid===976?"Al-Luma'":"Al-Bayan wat-Ta'rif")}"><b>📜 ${esc(nm)} · p.${pg} ›</b><small>${ar} · ${shCanReadInApp()?'Opens in-app with Arabic Translator':'Opens exact page on shamela.ws'}</small></button>`;
+   }).join('')}</div>`:'';
   openSheet('Asbab Wurud al-Hadith · Maktabah Syamilah', `
-   ${words?`<p class="note" style="margin-top:0">Opening matn words copied for searching on Maktabah Syamilah:<br><span class="arl" dir="rtl" lang="ar" style="font-size:20px">${esc(words)}</span></p>`:'<p class="note" style="margin-top:0">Classical works on the occasions/contexts behind Prophetic hadith (*Asbab Wurud al-Hadith*) on Maktabah Syamilah (Arabic).</p>'}
+   ${matchedHtml}
+   ${words?`<p class="note" style="margin-top:0">Opening matn words copied for searching on Maktabah Syamilah:<br><span class="arl" dir="rtl" lang="ar" style="font-size:20px">${esc(words)}</span></p>`:'<p class="note" style="margin-top:0">Classical works on the occasions/contexts behind Prophetic hadith (Asbab Wurud al-Hadith) on Maktabah Syamilah (Arabic).</p>'}
+   <div class="label">${entries&&entries.length?'Browse full books & tools':'Maktabah Syamilah books'}</div>
    <div class="sr-links">
-    <a class="sr-link" href="https://shamela.ws/book/976" target="_blank" rel="noopener"><b>Al-Luma' fi Asbab Wurud al-Hadith ›</b><small>Imam Jalaluddin as-Suyuti (d. 911 H) · اللمع في أسباب ورود الحديث · shamela.ws/book/976</small></a>
-    <a class="sr-link" href="https://shamela.ws/book/6000" target="_blank" rel="noopener"><b>Al-Bayan wat-Ta'rif fi Asbab Wurud al-Hadith ›</b><small>Ibn Hamzah al-Husayni (d. 1120 H) · البيان والتعريف · shamela.ws/book/6000</small></a>
+    <button class="sr-link" data-wrsh="https://shamela.ws/book/976/30|Al-Luma' (Imam as-Suyuti)"><b>Al-Luma' fi Asbab Wurud al-Hadith ›</b><small>Imam Jalaluddin as-Suyuti (d. 911 H) · اللمع في أسباب ورود الحديث · shamela.ws/book/976</small></button>
+    <button class="sr-link" data-wrsh="https://shamela.ws/book/6000/3|Al-Bayan wat-Ta'rif (Ibn Hamzah)"><b>Al-Bayan wat-Ta'rif fi Asbab Wurud al-Hadith ›</b><small>Ibn Hamzah al-Husayni (d. 1120 H) · البيان والتعريف · shamela.ws/book/6000</small></button>
     <a class="sr-link" href="https://shamela.ws/search" target="_blank" rel="noopener"><b>Search Maktabah Syamilah ›</b><small>${words?'Paste the copied matn words into بحث في محتوى الكتب':'Search across classical Arabic works on shamela.ws'}</small></a>
     <button class="sr-link" id="wrTr"><b>Paste &amp; Translate Arabic (BM / EN / BI) ›</b><small>Copy any Arabic passage from Maktabah Syamilah and translate it in-app</small></button>
    </div>
    <p class="note" style="font-size:12px;margin-top:12px">For Sahih al-Bukhari and Sahih Muslim, many narrations' historical contexts are also explained under the <b>Syarah</b> tile (Fath al-Bari &amp; Syarah an-Nawawi).</p>`);
   sheetB.querySelector('#wrTr').onclick=()=>arTrSheet('','Arabic Reader Translator');
+  sheetB.querySelectorAll('[data-wrsh]').forEach(btn=>btn.onclick=()=>{ const [u,lb]=btn.dataset.wrsh.split('|'); shOpenPage(u,lb); });
 }
 function ktExt(k,h,w){ const cut=h[7]||{}, ar=(h[2]||'').slice(cut.a||0).replace(/[\u064B-\u0652\u0670]/g,'');
   const words=ar.replace(/[^\u0621-\u064A\s]/g,' ').split(/\s+/).filter(Boolean).slice(0,9).join(' ');   // letters only: punctuation and quotes would spoil the search
-  if(w==='wr'){ wurudSheet(words); return; }
+  if(w==='wr'){ wurudSheet(words, ktWrGet(k.id, h[0])); return; }
   if(w==='dr'){ if(!words){ toast('No Arabic text for this hadith'); return; } extOpenUrl('https://dorar.net/hadith/search?q='+encodeURIComponent(words)); return; }
   shOpen(k.id, h[0], w==='shf'?'syarah':'book', words); }
 /* How to search Maktabah Syamilah (Azli, 18 Oct 2026). Labels quoted as shamela.ws shows them (checked 18 Oct 2026). */
@@ -3861,7 +4055,7 @@ main.addEventListener('click',e=>{
   const hit=iconAt(e.clientX,e.clientY);
   if(hit){ const key='i'+hit.kind+hit.g, now=Date.now();
     if(tapWait && tapWait.key===key && now-tapWait.t<380){ clearTimeout(tapWait.tm); tapWait=null;
-      if(sheet.classList.contains('open')) closeSheet(); else if(hit.kind==='hl') hadithSheet(hit.g); else ayahSheet(hit.g); return; }
+      if(sheet.classList.contains('open')) closeSheet(); else if(hit.kind==='asb') asbabSheet(hit.g); else if(hit.kind==='hl') hadithSheet(hit.g); else ayahSheet(hit.g); return; }
     if(tapWait) clearTimeout(tapWait.tm);
     const cx=e.clientX; tapWait={key,t:now,tm:setTimeout(()=>{ tapWait=null; tapAction(cx); },340)}; return; }
   // one tap: show or hide the bars; two quick taps on a word (when switched on): meaning and sound (Azli, 11 Oct 2026)
@@ -3872,16 +4066,20 @@ main.addEventListener('click',e=>{
       if(tapWait) clearTimeout(tapWait.tm);
       const cx=e.clientX; tapWait={key,t:now,tm:setTimeout(()=>{ tapWait=null; tapAction(cx); },300)}; return; } }
   tapAction(e.clientX); });
-/* The 📖 mark (hadith on this ayah) sits above the ayah number and ignores touches, so find it by position:
-   returns {g,kind:'hl'|'bm'} when the tap is on, or just above, a marked ayah number. */
+/* The 📖 (hadith) and 📜 (Asbab an-Nuzul) marks sit above the ayah number / medallion and ignore touches, so find them
+   by position: returns {g,kind:'asb'|'hl'|'bm'} when the tap is on, or just above, a marked ayah number. */
 function iconAt(x,y){ let best=null,bd=1e9;
-  main.querySelectorAll('.num.hl,.num.bm').forEach(n=>{ const r=n.getBoundingClientRect(); if(!r.width) return;
-    const hl=n.classList.contains('hl'), bm=n.classList.contains('bm'), fs=r.height||20, pad=10;
-    const L=r.left-pad-(hl?fs*.2:0), R=r.right+pad+(hl?fs*.6:0), T=r.top-pad-(hl?fs*1.0:0), B=r.bottom+pad;
+  main.querySelectorAll('.num.hl,.num.asb,.num.bm,.gmk.hl,.gmk.asb,.gmk.bm').forEach(n=>{ const r=n.getBoundingClientRect(); if(!r.width) return;
+    const hl=n.classList.contains('hl'), asb=n.classList.contains('asb'), bm=n.classList.contains('bm'), topMk=hl||asb, fs=r.height||20, pad=10;
+    const L=r.left-pad-(hl?fs*.5:0), R=r.right+pad+(asb?fs*.5:0), T=r.top-pad-(topMk?fs*.8:0), B=r.bottom+pad;
     if(x<L||x>R||y<T||y>B) return;
-    const d=Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2); if(d>=bd) return;
+    const mid=(r.left+r.right)/2, d=Math.hypot(x-mid,y-(r.top+r.bottom)/2); if(d>=bd) return;
     const holder=n.closest('[data-g]'); if(!holder) return; bd=d;
-    best={g:+holder.dataset.g, kind: hl&&(!bm||y<r.top)?'hl':'bm'}; });
+    let kind='bm';
+    if(asb && hl){ kind = (!bm || y<r.top+fs*.35) ? (x>=mid?'asb':'hl') : 'bm'; }
+    else if(asb){ kind = (!bm || y<r.top+fs*.35) ? 'asb' : 'bm'; }
+    else if(hl){ kind = (!bm || y<r.top+fs*.35) ? 'hl' : 'bm'; }
+    best={g:+holder.dataset.g, kind}; });
   return best; }
 function tapAction(x){
   const W=innerWidth, zone=Math.min(W*.2,140);
@@ -4739,7 +4937,7 @@ function histSheet(){
 async function sha(s){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function aboutSheet(){
   openSheet('Sources & verification', `
-  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.123.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
+  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.124.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
   <div class="card" style="padding:10px 12px;margin:8px 0"><b>${sL()==='ms'?'Penafian':'Disclaimer'}</b><p class="note" style="margin:4px 0 0">${sL()==='ms'?'Untuk kegunaan peribadi sahaja: percuma, tidak dijual dan tidak boleh digunakan secara komersial. Kandungan milik penerbit masing-masing (disenaraikan di bawah) dan dipaparkan tanpa diubah. Sirah, Sifat Solat dan Solat Jumaat ditulis untuk aplikasi ini daripada sumber yang dinamakan. Ini alat bantu belajar, bukan fatwa: rujuk ulama yang berkelayakan untuk hukum.':'For personal use only: free, not for sale, and not to be used commercially. The contents belong to their publishers (listed below) and are shown unchanged. The Sirah, Sifat Solat and Solat Jumaat are written for this app from the sources named in them. This is a study aid, not a fatwa: ask a qualified scholar for rulings.'}</p></div>
   <p id="integ" class="note">Checking the text in this copy of the app…</p>
   <ul class="src">

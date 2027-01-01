@@ -2,6 +2,7 @@
    things a plain browser does for it work inside the app window: links that open elsewhere, and file downloads. */
 (function () {
   const inv = (c, a) => window.__TAURI_INTERNALS__.invoke(c, a || {});
+  window.__mpqFetchShamela = u => inv('fetch_shamela', { url: String(u) });
   const say = t => { try { if (typeof window.toast === 'function') window.toast(t); } catch (e) {} };
   // links to other sites open in the normal browser
   window.addEventListener('click', function (e) {

@@ -36,6 +36,41 @@ async fn open_url(url: String) -> Result<(), String> {
     blocking(move || opener::open(&url).map_err(|e| e.to_string())).await
 }
 
+// In-app Maktabah Syamilah reader: strictly fetches https://shamela.ws/book/<id>[/<page>] HTML.
+#[tauri::command]
+async fn fetch_shamela(url: String) -> Result<String, String> {
+    let rest = url
+        .strip_prefix("https://shamela.ws/book/")
+        .ok_or_else(|| "only shamela.ws book pages are allowed".to_string())?;
+    let parts: Vec<&str> = rest.split('/').collect();
+    if parts.is_empty()
+        || parts.len() > 2
+        || parts.iter().any(|s| s.is_empty() || !s.chars().all(|c| c.is_ascii_digit()))
+    {
+        return Err("invalid shamela.ws book path".into());
+    }
+    blocking(move || {
+        #[cfg(windows)]
+        let mut cmd = {
+            use std::os::windows::process::CommandExt;
+            let mut c = std::process::Command::new("curl.exe");
+            c.creation_flags(0x08000000); // CREATE_NO_WINDOW
+            c
+        };
+        #[cfg(not(windows))]
+        let mut cmd = std::process::Command::new("curl");
+        let out = cmd
+            .args(["-sSLf", "--max-time", "20", "-A", "Mozilla/5.0 MyPersonalQuran/1.0", &url])
+            .output()
+            .map_err(|e| e.to_string())?;
+        if !out.status.success() {
+            return Err(format!("fetch failed ({})", out.status));
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    })
+    .await
+}
+
 fn main() {
     tauri::Builder::default()
         // opening the app again brings the open window to the front instead of starting a second copy
@@ -66,7 +101,7 @@ fn main() {
             b.build()?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![save_file, open_url])
+        .invoke_handler(tauri::generate_handler![save_file, open_url, fetch_shamela])
         .build(tauri::generate_context!())
         .expect("error while starting My Personal Qur'an")
         // when the window is closed, end the whole app at once
