@@ -200,6 +200,10 @@ main.fit .pagefoot.tight{margin-top:4px}
 .rows{display:flex;flex-direction:column;gap:2px}
 .row{padding:12px 12px 14px;border-radius:14px;cursor:pointer}
 .row.sh{background:var(--shade)}
+.arl{direction:rtl;font-family:var(--ar)}
+div.arl{text-align:right}
+.tf-ar{font-family:var(--ar);font-size:1.22em;line-height:1.9;unicode-bidi:isolate}
+#tfB{flex-wrap:nowrap;gap:6px}#tfB button{flex:1;padding:0 8px;font-size:13px;white-space:nowrap;min-width:0}
 .row .arl{direction:rtl;text-align:right;font-family:var(--ar);font-size:var(--arsize);line-height:2.1}
 .row .tl{font-family:var(--read);font-size:15px;line-height:1.6;margin-top:4px;color:var(--accent);font-style:italic}
 .row .tr{font-family:var(--read);font-size:16px;line-height:1.65;margin-top:6px;color:var(--fg)}
@@ -2761,7 +2765,7 @@ function tafsirSheet(g){
       <button data-l="id" aria-pressed="${curL==='id'}">Bahasa Indonesia</button>
       <button data-l="en" aria-pressed="${curL==='en'}" ${hasEn?'':'disabled style="opacity:.45"'}>English${hasEn?'':' (N/A)'}</button>
      </div>
-     <div class="arl" dir="rtl" style="margin:14px 0 6px;font-size:24px;line-height:1.9">${a[2]}<span class="num">${arNum(a[1])}</span></div>
+     <div class="arl" dir="rtl" lang="ar" style="margin:14px 0 6px;font-size:24px;line-height:1.9">${a[2]}<span class="num">${arNum(a[1])}</span></div>
      ${st.tl!=='off'&&TL[st.tl]?`<div class="note" style="font-style:italic;color:var(--accent);margin:-2px 0 10px">${esc(tlText(g))}</div>`:''}
      <div id="tfT" class="note" dir="auto" style="font-family:var(--ui),var(--ar);font-size:16px;line-height:1.7;color:var(--ink);white-space:pre-wrap">Loading…</div>
      <div id="tfA" dir="rtl" lang="ar" style="display:${showAr?'block':'none'};white-space:pre-wrap;font-family:var(--ar),serif;font-size:calc(var(--arsize) * 0.679);line-height:1.9;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"></div>
@@ -2780,6 +2784,9 @@ function tafsirSheet(g){
     sheetB.querySelector('#tfN').onclick=()=>{ if(g<A.length-1){ g++; draw(); } };
     sheetB.querySelector('#tfR').onclick=()=>{ showAr=!showAr; store.set('tafsirAr',showAr); draw(); };
     const put=(id,txt)=>{ const el=document.getElementById(id); if(el && sheetB.contains(el)) el.textContent=txt; };
+    const putRich=(id,txt)=>{ const el=document.getElementById(id); if(!el || !sheetB.contains(el)) return;
+      el.innerHTML=esc(txt).replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[\s\u200C\u200D\u0640]*[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*/g,
+        m=>`<span class="tf-ar" dir="rtl" lang="ar">${m}</span>`); };
     const pick=(j,n)=>{
       if(j.blocks){ // As-Sa'di & Ibn Kathir: explanations may cover several ayat together
         const b=j.blocks.find(x=>x[0]<=n && n<=x[1]);
@@ -2789,7 +2796,7 @@ function tafsirSheet(g){
         return intro + head + (b[2] ? b[2]+'\n\n' : '') + b[3]; }
       const r=j.ayat.find(x=>x[0]===n); if(r && r[1] && r[1].trim()) return r[1]+(r[2]?'\n\n'+r[2]:'');
       return 'No explanation for this ayah in this tafsir.'; };
-    try{ const j=await tafLoad(key,s); if(my!==tfSeq) return; put('tfT', pick(j,a[1])); }
+    try{ const j=await tafLoad(key,s); if(my!==tfSeq) return; putRich('tfT', pick(j,a[1])); }
     catch(e){ if(my!==tfSeq) return; put('tfT','Could not load the tafsir. It needs the internet the first time; after that this surah is saved on the phone.'); }
     if(showAr){ try{ const j=await tafLoad(T[6],s); if(my!==tfSeq) return; put('tfA', pick(j,a[1])); }catch(e){ if(my===tfSeq) put('tfA','Could not load the Arabic original.'); } }
     tafIndex().then(m=>{ if(my!==tfSeq) return; const x=m[key]; const el=document.getElementById('tfS'); if(x && x.retrieved && el && sheetB.contains(el)) el.insertAdjacentText('beforeend',` Retrieved ${x.retrieved}.`); });
