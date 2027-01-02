@@ -1531,18 +1531,19 @@ function setSheet(){
   sheetB.querySelector('#mkAsb').onclick=e=>{ const on=!store.get('asbMark',true); store.set('asbMark',on); e.currentTarget.setAttribute('aria-pressed',on); e.currentTarget.textContent='📜 Asbab an-Nuzul: '+(on?'On':'Off'); rerender(); };
   sheetB.querySelector('#gemSave').onclick=async()=>{
     const inp=sheetB.querySelector('#gemKeyIn'), stat=sheetB.querySelector('#gemStat'), k=(inp?.value||'').trim();
-    if(!k){ store.set('gemKey',''); arTrMem.clear(); toast('Switched to Google Translate'); setSheet(); return; }
-    store.set('gemKey',k); arTrMem.clear();
+    arGemList=null; arGemGood=''; arTrMem.clear();
+    if(!k){ store.set('gemKey',''); toast('Switched to Google Translate'); setSheet(); return; }
+    store.set('gemKey',k);
     if(stat) stat.textContent='Testing Gemini API key…';
     try{
       const r=await arTranslateGemini('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','ms',k);
-      if(stat) stat.innerHTML=`<b>✓ Gemini AI connected!</b> Test: "${esc(r.slice(0,80))}"`;
+      if(stat) stat.innerHTML=`<b>✓ Gemini AI connected!</b>${arGemGood?` (${esc(arGemGood)})`:''} Test: "${esc(r.slice(0,80))}"`;
       toast('Gemini AI Translator saved');
     }catch(err){
       if(stat) stat.innerHTML=`<b>Could not connect to Gemini:</b> ${esc(err.message||String(err))}. Check the key or internet; Google Translate will be used as fallback.`;
     }
   };
-  const gd=sheetB.querySelector('#gemDel'); if(gd) gd.onclick=()=>{ store.set('gemKey',''); arTrMem.clear(); toast('Gemini key removed'); setSheet(); };
+  const gd=sheetB.querySelector('#gemDel'); if(gd) gd.onclick=()=>{ store.set('gemKey',''); arGemList=null; arGemGood=''; arTrMem.clear(); toast('Gemini key removed'); setSheet(); };
   const sizeLbl=()=>{ document.getElementById('sizeL').textContent = `${st.size} px`;
     document.getElementById('flowWrap').style.display = st.mushaf==='text'?'':'none';
     document.getElementById('sizeN').textContent = 'Arabic in the translation view, Hafazan'+(st.mushaf==='text'?', Larger text':'')+', hadith, du\'a, Sirah and the dictionary. A fitted page always uses the largest size that fits your screen; turn the phone sideways for bigger letters.'; }; sizeLbl();
@@ -2499,24 +2500,60 @@ function arTrChunk(text,max=1200){
   }
   return out;
 }
+let arGemList=null, arGemListKey='', arGemGood='';
+async function arGemModels(key){
+  if(arGemList && arGemListKey===key) return arGemList;
+  const fallback=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-latest','gemini-3-flash-preview','gemini-2.5-flash'];
+  const cands=[];
+  if(arGemGood) cands.push(arGemGood);
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+    if(r.ok){
+      const j=await r.json();
+      const ms=(j.models||[])
+        .filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes('generateContent'))
+        .map(m=>String(m.name||'').replace(/^models\//,''))
+        .filter(id=>/^gemini-/.test(id) && !/embedding|imagen|veo|tts|audio|live|robotics|computer-use|image/.test(id));
+      const score=id=>{
+        const vm=/gemini-(\d+(?:\.\d+)?)/.exec(id), ver=vm?parseFloat(vm[1]):0;
+        const isFlash=/flash/.test(id), isLite=/lite/.test(id), isLatest=/latest/.test(id), isPrev=/preview|exp/.test(id);
+        return (isFlash?1000:0) + ver*50 + (isLite?-5:10) + (isLatest?5:0) + (isPrev?-15:0);
+      };
+      ms.sort((a,b)=>score(b)-score(a));
+      for(const id of ms) if(!cands.includes(id)) cands.push(id);
+    }
+  }catch(_){}
+  for(const id of fallback) if(!cands.includes(id)) cands.push(id);
+  arGemList=cands.slice(0,8); arGemListKey=key;
+  return arGemList;
+}
 async function arTranslateGemini(text,tl,apiKey){
   const key=(apiKey||store.get('gemKey','')||'').trim();
   if(!key) throw new Error('No Gemini API key');
   const target=AR_TR_NAMES[tl]||'Bahasa Melayu';
   const prompt=`Translate the following classical Arabic Islamic text (Qur'an tafsir, hadith, asbab al-nuzul, or classical commentary) faithfully and accurately into ${target}. Preserve Qur'anic verse meanings accurately, keep chains of narration (isnad) clear and natural, use proper Islamic terminology, preserve paragraph breaks, and output ONLY the translation with no preamble or extra notes.\n\n${text}`;
+  const models=await arGemModels(key);
   let lastErr=null;
-  for(const model of ['gemini-2.5-flash','gemini-2.5-flash-lite']){
+  for(const model of models){
     try{
-      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.15}})
       });
       const j=await r.json().catch(()=>({}));
-      if(!r.ok){ lastErr=new Error(j?.error?.message||('HTTP '+r.status)); if(r.status===429||r.status===503||r.status===404) continue; throw lastErr; }
+      if(!r.ok){
+        const msg=j?.error?.message||('HTTP '+r.status);
+        lastErr=new Error(msg);
+        if(/api[_ ]?key.*(invalid|not valid|expired)/i.test(msg)) throw lastErr;
+        continue;
+      }
       const out=(j?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
-      if(out) return out;
+      if(out){ arGemGood=model; return out; }
       lastErr=new Error('Empty Gemini response');
-    }catch(e){ lastErr=e; }
+    }catch(e){
+      lastErr=e;
+      if(/api[_ ]?key.*(invalid|not valid|expired)/i.test(e.message||'')) throw e;
+    }
   }
   throw lastErr||new Error('Gemini failed');
 }
