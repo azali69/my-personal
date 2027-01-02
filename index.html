@@ -605,7 +605,9 @@ a.tile{text-decoration:none;color:inherit}
 .ar-tr-out{margin-top:8px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 9%,var(--bg,transparent));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
 .ar-tr-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .ar-tr-bar button{font:inherit;font-size:12px;padding:3px 9px;border-radius:12px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:none;color:inherit;cursor:pointer}
-.ar-tr-bar button[aria-pressed="true"]{background:color-mix(in srgb,var(--gold) 28%,transparent);color:var(--gold-hi);font-weight:600}
+.ar-tr-bar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.sheet .kt-xl{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent)}
+.sheet .ar-tr-out{background:color-mix(in srgb,var(--accent) 7%,var(--bg,transparent));border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
 .ar-tr-txt{font-size:15px;line-height:1.65;white-space:pre-wrap}
 .kt-wr-badge{cursor:pointer;background:color-mix(in srgb,var(--gold) 22%,transparent);border-color:color-mix(in srgb,var(--gold) 70%,transparent);color:var(--gold-hi)}
 .sl-cp{margin:8px 0;line-height:1.5;font-size:14.5px}.sl-ref{color:var(--h-mute,#888);font-size:12.5px}.sl-src{display:inline-block;font-size:12.5px;color:var(--gold-hi);margin-top:2px}.sl-cp b{color:var(--gold-hi)}
@@ -751,7 +753,7 @@ a.tile{text-decoration:none;color:inherit}
 <header class="top"><div class="top-in">
   <button class="ib" id="btnHome" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z"/></svg></button>
   <button class="ib" id="btnNav" aria-label="Surahs and pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.125</small></button>
+  <button class="where" id="where"><b id="whereT">My Personal Qur'an</b><small id="whereS">v1.0.0.126</small></button>
   <button class="ib" id="btnBlk" aria-label="Waqaf and ibtida' colours" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="5" rx="1.5" fill="currentColor" fill-opacity=".25"/><rect x="4" y="14" width="16" height="5" rx="1.5"/></svg></button>
   <button class="ib" id="btnBm" aria-label="Bookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></button>
   <button class="ib" id="btnSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -2122,7 +2124,7 @@ function setSheet(){
   sheetB.querySelector('#mkAsb').onclick=e=>{ const on=!store.get('asbMark',true); store.set('asbMark',on); e.currentTarget.setAttribute('aria-pressed',on); e.currentTarget.textContent='📜 Asbab an-Nuzul: '+(on?'On':'Off'); rerender(); };
   sheetB.querySelector('#gemSave').onclick=async()=>{
     const inp=sheetB.querySelector('#gemKeyIn'), stat=sheetB.querySelector('#gemStat'), k=(inp?.value||'').trim();
-    arGemList=null; arGemGood=''; arTrMem.clear();
+    arGemList=null; arGemGood=''; store.set('gemModel',''); arTrMem.clear();
     if(!k){ store.set('gemKey',''); toast('Switched to Google Translate'); setSheet(); return; }
     store.set('gemKey',k);
     if(stat) stat.textContent='Testing Gemini API key…';
@@ -2134,7 +2136,7 @@ function setSheet(){
       if(stat) stat.innerHTML=`<b>Could not connect to Gemini:</b> ${esc(err.message||String(err))}. Check the key or internet; Google Translate will be used as fallback.`;
     }
   };
-  const gd=sheetB.querySelector('#gemDel'); if(gd) gd.onclick=()=>{ store.set('gemKey',''); arGemList=null; arGemGood=''; arTrMem.clear(); toast('Gemini key removed'); setSheet(); };
+  const gd=sheetB.querySelector('#gemDel'); if(gd) gd.onclick=()=>{ store.set('gemKey',''); arGemList=null; arGemGood=''; store.set('gemModel',''); arTrMem.clear(); toast('Gemini key removed'); setSheet(); };
   const sizeLbl=()=>{ document.getElementById('sizeL').textContent = `${st.size} px`;
     document.getElementById('flowWrap').style.display = st.mushaf==='text'?'':'none';
     document.getElementById('sizeN').textContent = 'Arabic in the translation view, Hafazan'+(st.mushaf==='text'?', Larger text':'')+', hadith, du\'a, Sirah and the dictionary. A fitted page always uses the largest size that fits your screen; turn the phone sideways for bigger letters.'; }; sizeLbl();
@@ -3078,27 +3080,37 @@ const AR_TR_LANGS=[['ms','BM'],['en','ENG'],['id','BI']];
 const AR_TR_NAMES={ms:'Bahasa Melayu',en:'English',id:'Bahasa Indonesia'};
 function arTrDefLang(){ const v=store.get('arTrLang',''); if(v==='ms'||v==='en'||v==='id') return v; return st.lang==='en'?'en':'ms'; }
 function arTrChunk(text,max=1200){
-  const paras=String(text||'').trim().split(/\n+/), out=[];
-  for(const p of paras){
-    const s=p.trim(); if(!s) continue;
-    if(s.length<=max){ out.push(s); continue; }
-    let cur='';
+  const paras=String(text||'').trim().split(/\n+/).map(p=>p.trim()).filter(Boolean), out=[];
+  let cur='';
+  const pushCur=()=>{ if(cur){ out.push(cur); cur=''; } };
+  for(const s of paras){
+    if(cur && cur.length+2+s.length<=max){ cur+='\n\n'+s; continue; }
+    if(s.length<=max){ pushCur(); cur=s; continue; }
     for(const part of s.split(/(?<=[.،؟؛!])\s+/)){
-      if((cur+' '+part).trim().length<=max){ cur=(cur?cur+' ':'')+part; }
-      else { if(cur) out.push(cur); if(part.length<=max) cur=part; else { for(let i=0;i<part.length;i+=max) out.push(part.slice(i,i+max)); cur=''; } }
+      if(!part) continue;
+      if(cur && cur.length+1+part.length<=max){ cur+=' '+part; continue; }
+      if(part.length<=max){ pushCur(); cur=part; continue; }
+      pushCur();
+      for(let i=0;i<part.length;i+=max) out.push(part.slice(i,i+max));
     }
-    if(cur) out.push(cur);
   }
+  pushCur();
   return out;
 }
-let arGemList=null, arGemListKey='', arGemGood='';
+async function fetchT(url,opts={},ms=20000){
+  const c=typeof AbortController==='function'?new AbortController():null;
+  const tm=c?setTimeout(()=>c.abort(),ms):null;
+  try{ return await fetch(url,c?Object.assign({},opts,{signal:c.signal}):opts); }
+  finally{ if(tm) clearTimeout(tm); }
+}
+let arGemList=null, arGemListKey='', arGemGood=store.get('gemModel','');
 async function arGemModels(key){
   if(arGemList && arGemListKey===key) return arGemList;
   const fallback=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-latest','gemini-3-flash-preview','gemini-2.5-flash'];
   const cands=[];
   if(arGemGood) cands.push(arGemGood);
   try{
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+    const r=await fetchT(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`,{},8000);
     if(r.ok){
       const j=await r.json();
       const ms=(j.models||[])
@@ -3115,7 +3127,7 @@ async function arGemModels(key){
     }
   }catch(_){}
   for(const id of fallback) if(!cands.includes(id)) cands.push(id);
-  arGemList=cands.slice(0,8); arGemListKey=key;
+  arGemList=cands.slice(0,4); arGemListKey=key;
   return arGemList;
 }
 async function arTranslateGemini(text,tl,apiKey){
@@ -3124,35 +3136,36 @@ async function arTranslateGemini(text,tl,apiKey){
   const target=AR_TR_NAMES[tl]||'Bahasa Melayu';
   const prompt=`Translate the following classical Arabic Islamic text (Qur'an tafsir, hadith, asbab al-nuzul, or classical commentary) faithfully and accurately into ${target}. Preserve Qur'anic verse meanings accurately, keep chains of narration (isnad) clear and natural, use proper Islamic terminology, preserve paragraph breaks, and output ONLY the translation with no preamble or extra notes.\n\n${text}`;
   const models=await arGemModels(key);
-  let lastErr=null;
+  let lastErr=null, rateHits=0;
   for(const model of models){
     try{
-      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
+      const r=await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.15}})
-      });
+      },25000);
       const j=await r.json().catch(()=>({}));
       if(!r.ok){
         const msg=j?.error?.message||('HTTP '+r.status);
         lastErr=new Error(msg);
         if(/api[_ ]?key.*(invalid|not valid|expired)/i.test(msg)) throw lastErr;
+        if(r.status===429 && ++rateHits>=2) throw lastErr;
         continue;
       }
       const out=(j?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
-      if(out){ arGemGood=model; return out; }
+      if(out){ arGemGood=model; store.set('gemModel',model); return out; }
       lastErr=new Error('Empty Gemini response');
     }catch(e){
-      lastErr=e;
-      if(/api[_ ]?key.*(invalid|not valid|expired)/i.test(e.message||'')) throw e;
+      lastErr=e?.name==='AbortError'?new Error('Gemini timed out'):e;
+      if(/api[_ ]?key.*(invalid|not valid|expired)/i.test(lastErr.message||'') || rateHits>=2) throw lastErr;
     }
   }
   throw lastErr||new Error('Gemini failed');
 }
 async function arTranslateGoogle(text,tl){
-  const chunks=arTrChunk(text,280), res=[];
+  const chunks=arTrChunk(text,350), res=[];
   for(const ch of chunks){
     const u='https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl='+encodeURIComponent(tl)+'&dt=t&q='+encodeURIComponent(ch);
-    const r=await fetch(u); if(!r.ok) throw new Error('HTTP '+r.status);
+    const r=await fetchT(u,{},12000); if(!r.ok) throw new Error('HTTP '+r.status);
     const j=await r.json();
     res.push((Array.isArray(j)&&Array.isArray(j[0])) ? j[0].map(x=>x&&x[0]?x[0]:'').join('') : '');
   }
@@ -4974,7 +4987,7 @@ function histSheet(){
 async function sha(s){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function aboutSheet(){
   openSheet('Sources & verification', `
-  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.125.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
+  <p class="note" style="margin-top:0"><b>My Personal Qur'an v1.0.0.126.</b> The Qur'an text is shown exactly as published by its source. The app never edits it.</p>
   <div class="card" style="padding:10px 12px;margin:8px 0"><b>${sL()==='ms'?'Penafian':'Disclaimer'}</b><p class="note" style="margin:4px 0 0">${sL()==='ms'?'Untuk kegunaan peribadi sahaja: percuma, tidak dijual dan tidak boleh digunakan secara komersial. Kandungan milik penerbit masing-masing (disenaraikan di bawah) dan dipaparkan tanpa diubah. Sirah, Sifat Solat dan Solat Jumaat ditulis untuk aplikasi ini daripada sumber yang dinamakan. Ini alat bantu belajar, bukan fatwa: rujuk ulama yang berkelayakan untuk hukum.':'For personal use only: free, not for sale, and not to be used commercially. The contents belong to their publishers (listed below) and are shown unchanged. The Sirah, Sifat Solat and Solat Jumaat are written for this app from the sources named in them. This is a study aid, not a fatwa: ask a qualified scholar for rulings.'}</p></div>
   <p id="integ" class="note">Checking the text in this copy of the app…</p>
   <ul class="src">
